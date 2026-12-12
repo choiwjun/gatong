@@ -29,11 +29,15 @@ export function amountsIn(text: string): number[] {
   return out
 }
 
-type DateMention = { year: number | null; month: number; day: number; weekday: string | null }
+// weekday is 0 (일) to 6 (토), as printed next to the date.
+type DateMention = { year: number | null; month: number; day: number; weekday: number | null }
 
 export function datesIn(text: string): DateMention[] {
   const out: DateMention[] = []
-  const wd = (s: string | undefined) => (s && (WEEKDAYS as readonly string[]).includes(s) ? s : null)
+  const wd = (s: string | undefined) => {
+    const i = s ? (WEEKDAYS as readonly string[]).indexOf(s) : -1
+    return i >= 0 ? i : null
+  }
   // 2026.10.16.(금) / 2026-10-16 / 2026. 10. 16
   for (const m of text.matchAll(/(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\.?\s*(?:\(\s*([일월화수목금토])\s*\))?/g))
     out.push({ year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), weekday: wd(m[4]) })
@@ -46,60 +50,67 @@ export function datesIn(text: string): DateMention[] {
   return out.filter((d) => d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= 31)
 }
 
-const weekdayOf = ({ year, month, day }: { year: number; month: number; day: number }) =>
-  WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
+const weekdayOf = ({ year, month, day }: { year: number; month: number; day: number }) => new Date(Date.UTC(year, month - 1, day)).getUTCDay()
 
 export function checkDate({ iso, evidence, source }: { iso: string; evidence: string | null; source: string }): Check {
   const [year, month, day] = iso.split("-").map(Number)
   const where = evidence && evidenceFound({ evidence, source }) ? evidence : source
   const hits = datesIn(where).filter((d) => d.month === month && d.day === day)
-  if (hits.length === 0) return { status: "warn", note: `통신문에서 ${month}월 ${day}일을 찾지 못했어요. 원문을 확인해 주세요.` }
-  const wrongYear = hits.find((d) => d.year !== null && d.year !== year)
+  if (hits.length === 0) return { status: "warn", reason: "date-missing", month, day }
+  const printedYear = hits.flatMap((d) => (d.year !== null && d.year !== year ? [d.year] : []))[0]
   const real = weekdayOf({ year, month, day })
-  const withDay = hits.find((d) => d.weekday !== null)
-  if (withDay && withDay.weekday !== real) {
-    const fits = [year - 1, year + 1].find((y) => weekdayOf({ year: y, month, day }) === withDay.weekday)
-    return { status: "warn", note: `통신문에는 (${withDay.weekday})요일로 적혀 있는데 ${year}년 ${month}월 ${day}일은 ${real}요일이에요.${fits ? ` ${fits}년이라면 맞아요.` : ""}` }
+  const printed = hits.flatMap((d) => (d.weekday !== null ? [d.weekday] : []))[0]
+  if (printed !== undefined && printed !== real) {
+    const fits = [year - 1, year + 1].find((y) => weekdayOf({ year: y, month, day }) === printed)
+    return { status: "warn", reason: "weekday-mismatch", printed, real, iso, fitsYear: fits ?? null }
   }
-  if (wrongYear) {
-    const printedFits = withDay && weekdayOf({ year: wrongYear.year!, month, day }) === withDay.weekday
-    return { status: "warn", note: `통신문에는 ${wrongYear.year}년으로 인쇄돼 있어요.${printedFits ? "" : " 요일과 작성일로 보면 오타일 수 있어요."}` }
+  if (printedYear !== undefined) {
+    const printedFits = printed !== undefined && weekdayOf({ year: printedYear, month, day }) === printed
+    return { status: "warn", reason: "year-mismatch", printedYear, likelyTypo: !printedFits }
   }
-  return { status: "ok", note: withDay ? `원문에서 확인 (${real}요일까지 일치)` : "원문에서 확인" }
+  return { status: "ok", reason: "found", weekday: printed !== undefined ? real : null }
 }
 
 export function checkAmount({ amount, evidence, source }: { amount: number; evidence: string; source: string }): Check {
   const inEvidence = evidenceFound({ evidence, source }) && amountsIn(evidence).includes(amount)
   if (inEvidence) {
     const odd = /\d{1,3}\.\d{3}(?!\d)\s*원/.test(evidence)
-    return { status: "ok", note: odd ? "원문에서 확인 (쉼표 대신 마침표로 적힌 금액)" : "원문에서 확인" }
+    return odd ? { status: "ok", reason: "found-dotted" } : { status: "ok", reason: "found", weekday: null }
   }
-  if (amountsIn(source).includes(amount)) return { status: "ok", note: "원문 다른 곳에서 확인" }
-  return { status: "warn", note: `통신문에서 ${amount.toLocaleString("ko-KR")}원을 찾지 못했어요.` }
+  if (amountsIn(source).includes(amount)) return { status: "ok", reason: "found-elsewhere" }
+  return { status: "warn", reason: "amount-missing", amount }
 }
 
-const evidenceCheck = ({ evidence, source }: { evidence: string; source: string }): Check =>
-  evidenceFound({ evidence, source }) ? { status: "ok", note: "원문에서 확인" } : { status: "warn", note: "근거 문장을 원문에서 찾지 못했어요." }
-
-export function verify({ extracted, sourceText, source }: { extracted: Extracted; sourceText: string; source: Analysis["source"] }): Analysis {
+export function verify({ extracted, sourceText, readAs }: { extracted: Extracted; sourceText: string; readAs: Analysis["readAs"] }): Analysis {
   const src = sourceText
   const reply = {
     ...extracted.reply,
     check: extracted.reply.deadline
       ? checkDate({ iso: extracted.reply.deadline, evidence: extracted.reply.evidence, source: src })
       : extracted.reply.needed
-        ? ({ status: "warn", note: "회신은 필요한데 마감일이 적혀 있지 않아요. 담임 선생님께 확인해 보세요." } as const)
-        : ({ status: "ok", note: "회신할 것 없음" } as const),
+        ? ({ status: "warn", reason: "reply-without-deadline" } as const)
+        : ({ status: "ok", reason: "nothing-to-check" } as const),
   }
   const payments = extracted.payments.map((p) => ({ ...p, check: checkAmount({ amount: p.amountKrw, evidence: p.evidence, source: src }) }))
   const paymentWindow = {
     ...extracted.paymentWindow,
     check: extracted.paymentWindow.start
       ? checkDate({ iso: extracted.paymentWindow.start, evidence: extracted.paymentWindow.evidence, source: src })
-      : ({ status: "ok", note: "납부 기간 없음" } as const),
+      : ({ status: "ok", reason: "nothing-to-check" } as const),
   }
   const events = extracted.events.map((e) => ({ ...e, check: checkDate({ iso: e.start, evidence: e.evidence, source: src }) }))
-  const items = extracted.items.map((i) => ({ ...i, check: evidenceCheck({ evidence: i.evidence, source: src }) }))
+  // An item counts only when its own name is printed in the notice; a reworded item ("재료비가 필요한 경우 재료")
+  // is flagged. When the model misquotes the line but the name is there, the name becomes the quote.
+  const items = extracted.items.map((i) => {
+    const named = evidenceFound({ evidence: i.item, source: src })
+    const quoted = evidenceFound({ evidence: i.evidence, source: src })
+    const check: Check = !named
+      ? { status: "warn", reason: "evidence-missing" }
+      : quoted
+        ? { status: "ok", reason: "found", weekday: null }
+        : { status: "ok", reason: "found-elsewhere" }
+    return { ...i, evidence: named && !quoted ? i.item : i.evidence, check }
+  })
   const all = [reply.check, paymentWindow.check, ...payments.map((p) => p.check), ...events.map((e) => e.check), ...items.map((i) => i.check)]
-  return { source, extracted, reply, payments, paymentWindow, events, items, warnings: all.filter((c) => c.status === "warn").length }
+  return { readAs, sourceText, extracted, reply, payments, paymentWindow, events, items, warnings: all.filter((c) => c.status === "warn").length }
 }

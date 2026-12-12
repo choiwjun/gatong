@@ -1,6 +1,6 @@
 // Scores the extractor against the hand-made answer key.
 // Usage: npx tsx eval/run-eval.mts <notices-dir> <answers.csv> [out.json] [--files]
-// --files sends the original photo or PDF (only notices that have one) instead of the text.
+// --files sends the original file (photo, PDF or 한글 HWP/HWPX) through the app's upload path instead of the text.
 // The notice texts are public school-homepage documents and are NOT in this repo;
 // eval/sources.csv lists where each one came from.
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
@@ -35,7 +35,8 @@ function parseCsv(text: string): Record<string, string>[] {
   return body.filter((r) => r.length > 1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])))
 }
 
-const MIME = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf" } as const
+// 한글 files are recognised by their bytes, so their type is left empty as many browsers send it.
+const MIME = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf", hwp: "", hwpx: "" } as const
 function originalFile(id: string): { bytes: Uint8Array; mime: string } | null {
   for (const [ext, mime] of Object.entries(MIME)) {
     const path = join(noticesDir, `${id}.${ext}`)
@@ -56,11 +57,12 @@ async function scoreOne(a: Record<string, string>): Promise<Row> {
   try {
     // File mode goes through the same path as an upload to the app.
     const file = fileMode ? originalFile(a.id) : null
-    const input = file ? await noticeFromFile(file) : { kind: "text" as const, text }
-    if (!input) throw new Error("unsupported file")
+    const read = file ? await noticeFromFile(file) : null
+    if (read && read.kind !== "ok") throw new Error(`file not read: ${read.kind}`)
+    const input = read ? read.input : { kind: "text" as const, text }
     const ex = await extractNotice(input)
-    const an = verify({ extracted: ex, sourceText: input.kind === "text" ? input.text : (ex.transcript ?? ""), source: file ? "file" : "text" })
-    if (file) readAs[a.id] = input.kind
+    const an = verify({ extracted: ex, sourceText: input.kind === "text" ? input.text : (ex.transcript ?? ""), readAs: read ? read.format : "paste" })
+    if (read) readAs[a.id] = read.format
     const got = {
       reply_needed: ex.reply.needed ? "Y" : "N",
       reply_deadline: ex.reply.deadline ?? "",

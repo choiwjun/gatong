@@ -18,16 +18,7 @@ export function draftReply({ analysis, child, choice, note }: { analysis: Analys
   return lines.join("\n")
 }
 
-type CalEvent = { title: string; date: string; endDate?: string | null }
-
-export function calendarEvents(a: Analysis): CalEvent[] {
-  const t = a.extracted.title
-  const out: CalEvent[] = []
-  if (a.reply.needed && a.reply.deadline) out.push({ title: `회신 마감: ${t}`, date: a.reply.deadline })
-  if (a.paymentWindow.start) out.push({ title: `납부: ${t}`, date: a.paymentWindow.start, endDate: a.paymentWindow.end })
-  for (const e of a.events) out.push({ title: `${e.label}: ${t}`, date: e.start, endDate: e.end })
-  return out
-}
+export type CalEvent = { title: string; date: string; endDate: string | null }
 
 const ymd = (iso: string) => iso.replaceAll("-", "")
 const nextDay = (iso: string) => {

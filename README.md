@@ -8,11 +8,14 @@ Live demo (preview): https://preview-eivb--gatong.amplify.app
 
 ## What it does
 
-- Paste the text, or upload a photo or PDF of the notice.
+- Paste the text, or upload the notice as a 한글 file (HWP or HWPX), a PDF or a photo.
 - The extracted fields are **reply** (needed or not, deadline, how), **payments** (one per option when the price depends on a choice), **payment window**, **events** and **items to bring**.
 - Each date and amount shows a badge:
   - ✓ when the evidence sentence and the value were found in the source and the printed weekday matches.
-  - ⚠ when something does not add up, for example `통신문에는 (화)요일로 적혀 있는데 2025년 11월 17일은 월요일이에요. 2026년이라면 맞아요.` ("The notice prints Tuesday, but 17 Nov 2025 is a Monday. In 2026 it would match.") That is a real kind of typo in school letters, and the "연도 오타" sample shows it.
+  - ⚠ when something does not add up, for example `통신문에는 월요일로 적혀 있는데 2026년 4월 12일(일)이에요. 2027년이라면 맞아요.` ("The notice prints Monday, but 12 Apr 2026 is a Sunday. In 2027 it would match.") That is a real kind of typo in school letters, and the "연도 오타" sample shows it.
+- **Tap 📄 next to any fact to see where it came from.** The original notice is shown under the results with every quoted sentence underlined, and the tapped one is highlighted and scrolled into view.
+- **My to-dos** collects every saved notice into one list, sorted by due date: D-day badges, a checkbox to mark each one done, and one `.ics` file for everything still open. A past date that failed the check says "check the date" instead of "late", because it is more likely a typo than a missed deadline. Notices are saved only in this browser.
+- **8 languages** for parents who do not read Korean well: Korean, English, Vietnamese, Chinese, Filipino, Japanese, Russian and Thai. See [Translation](#translation) for what is translated and what is not.
 - One click downloads an `.ics` file with the deadlines and events, each with a reminder the day before.
 - A reply draft is built from the checked fields only. The child's name stays in the browser and is never sent.
 
@@ -21,6 +24,7 @@ Live demo (preview): https://preview-eivb--gatong.amplify.app
 ```
 browser ──(text, or file as base64)──▶ /api/analyze (Next.js route on Amplify compute)
                                          │
+                                         ├─ HWP / HWPX → read the text on the server (src/lib/hwp.ts)
                                          ├─ PDF with a text layer → read the text on the server (unpdf)
                                          ├─ photo or scanned PDF → sent to the model as an image/document
                                          ▼
@@ -38,27 +42,42 @@ browser ──(text, or file as base64)──▶ /api/analyze (Next.js route on 
 Design choices:
 
 - **The model proposes and code verifies.** The model must quote its evidence. `src/lib/verify.ts` checks quotes, amounts and weekdays with ordinary string and date code, so a confident-sounding mistake still shows up as ⚠.
+- **한글 files are read directly.** Most schools post notices as HWP. Parents cannot open these on a phone without an app, and a photo of the page loses accuracy. `src/lib/hwp.ts` reads HWP 5.0 (a compound file of UTF-16 text records, including table cells) and HWPX (zipped XML) into plain text. Distribution-locked HWP files get a clear message asking for a PDF or photo.
 - **School PDFs are read, not "looked at".** Most school PDFs carry a text layer. Reading it directly is exact. When the model read table-heavy PDFs itself, it misread words and sometimes repeated a table cell until it ran out of tokens. Photos and scans still go to the model, and it returns a transcript that the checks run against.
 - **Uploads are sent as base64 text.** The hosting firewall's managed rules flagged the raw bytes of 6 of 13 public PDFs as attacks (HTTP 403). Base64 cannot contain the characters those rules match.
+- **Every fact keeps its quote.** `src/lib/locate.ts` finds each quote in the original text even when spacing or middle dots differ, so the 📄 button can point at the exact sentence. A quote that cannot be found is reported, never guessed.
 - **Abuse limits.** Every public request calls a paid model, so the route has a per-IP and a daily ceiling (`PER_IP_LIMIT`, `DAILY_LIMIT`).
+
+### Translation
+
+A wrong date in a translated notice is worse than no translation. So translation is kept away from the facts:
+
+- **Dates and amounts are never translated by the model.** They are stored as ISO dates and integers and drawn by code in the reader's language (`Intl.DateTimeFormat`, `Intl.NumberFormat`), so a translation cannot change a deadline or a fee.
+- **Only the notice's own words go to the model:** title, summary, labels for fees and events, items to bring, and reply choices (`src/lib/words.ts`). The full notice is not sent again.
+- **Number guard.** Every translated string must keep the numbers of the Korean string: each amount as often as in the Korean, and each day and month number at least once. A year may be dropped from a date. Numbers in Chinese characters (四, 十二) and separators such as `18 500` or `18.500` are normalized first. A string that fails falls back to Korean, and the screen says so.
+- **The Korean stays visible.** Each translated label shows the Korean in small gray text, the Korean summary is one tap away, and the model is told to add the Korean name of a place in parentheses, so a parent can show the screen to a teacher.
+- **The reply to the teacher stays in Korean.** The reader sees what it says in their own language below it.
+- Check messages, buttons and badges are written by hand for each language (`src/lib/i18n.ts`), not generated.
 
 Built with Next.js 16 (App Router), TypeScript, Tailwind, zod 4, the AWS SDK v3 Bedrock Runtime client, and **AWS Amplify Gen 3** hosting with a Bedrock integration (`aws amplifygen3 integration connect bedrock --arn <Nova 2 Lite inference profile>`). That integration injects `BEDROCK_REGION` and `BEDROCK_MODEL_ID` and scopes the app's IAM session to that model.
 
-## Accuracy: 30 real public notices
+## Accuracy
 
-We collected 30 notices that schools posted publicly on their homepages (10 elementary, 10 middle and 10 high school notices from 19 schools). We read each one by hand and wrote the expected answers into `eval/answers.csv`. `eval/sources.csv` lists where each notice came from. The notice files themselves are not in this repository; download them from those URLs to rerun the evaluation.
+30 real public notices. We collected 30 notices that schools posted publicly on their homepages (10 elementary, 10 middle and 10 high school notices from 19 schools). We read each one by hand and wrote the expected answers into `eval/answers.csv`. `eval/sources.csv` lists where each notice came from. The notice files themselves are not in this repository; download them from those URLs to rerun the evaluation.
 
 Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-12.
 
-| Field | Text input (30) | Original file: PDF / photo (16) |
+| Field | Pasted text (30) | Original file as posted (30) |
 |---|---|---|
-| Reply needed (Y/N) | 29/30 | 14/16 |
-| Reply deadline | 27/30 | 15/16 |
-| Amounts (exact set) | 26/30 | 13/16 |
-| Payment start date | 30/30 | 14/16 |
-| All four fields right | 24/30 | 10/16 |
+| Reply needed (Y/N) | 30/30 | 29/30 |
+| Reply deadline | 28/30 | 28/30 |
+| Amounts (exact set) | 26/30 | 25/30 |
+| Payment start date | 30/30 | 29/30 |
+| All four fields right | 24/30 | 22/30 |
 
-A field counts as right only when it equals the hand-made answer exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v3-text.json` and `eval/results-v3-files.json`. Earlier runs (`results-v1.json` and `results-v2.json`) show the first prompt scoring 9/30 on amounts. The two causes were listing free items as 0원 and inventing deadlines, and both are fixed in the prompt and code.
+The original files are 14 HWP/HWPX, 13 PDF, 2 phone photos and 1 scanned PDF. Before the HWP reader, only the 16 PDFs and photos could be tested as files.
+
+A field counts as right only when it equals the hand-made answer exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v4-text.json` and `eval/results-v4-files.json`. Earlier runs (`results-v1.json` to `results-v3-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
 
 Known misses:
 - An amount given only as a unit price (per meal, per unit) is sometimes missed.
@@ -70,7 +89,7 @@ Rerun it:
 
 ```bash
 npx tsx eval/run-eval.mts <notices-dir> eval/answers.csv eval/results.json           # text files NN.txt
-npx tsx eval/run-eval.mts <notices-dir> eval/answers.csv eval/results-files.json --files  # original NN.pdf / NN.jpg
+npx tsx eval/run-eval.mts <notices-dir> eval/answers.csv eval/results-files.json --files  # original NN.hwp / .hwpx / .pdf / .jpg
 ```
 
 ## Cost of running
@@ -79,7 +98,9 @@ We measured 7 notices: about 2,250–4,100 input tokens and 330–930 output tok
 
 ## Privacy
 
-- Notices are processed in memory and not stored.
+- The server processes notices in memory and does not store them.
+- Saved notices and to-dos live in this browser's local storage. Deleting a notice removes it and its to-dos.
+- Translation sends only the extracted words (title, summary, labels), not the notice.
 - The prompt tells the model not to output names or phone numbers.
 - The child's name for the reply draft never leaves the browser.
 - The demo samples (햇살초등학교, 햇살중학교) are fictional.
@@ -105,7 +126,9 @@ aws amplifygen3 deploy            # preview
 
 ## Limits
 
-- HWP/HWPX files are not read directly. Save as PDF or take a photo.
+- Distribution-locked HWP files cannot be read. Save as PDF or take a photo.
+- Saved notices stay on one device; there is no account or sync.
+- Translations come from a small, fast model. Names of places can come out oddly, which is why the Korean is always shown next to them.
 - One notice per request, up to 3.5 MB.
 - The checks can confirm that a date or amount is printed in the notice. They cannot tell whether the model picked the right one for the right purpose, which is what the evaluation above measures.
 
