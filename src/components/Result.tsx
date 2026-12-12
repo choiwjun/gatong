@@ -13,6 +13,7 @@ const TranslatedSchema = z.object({ words: WordsSchema, keptKorean: z.number() }
 
 // One request per notice and language, even if React mounts the effect twice.
 const inFlight = new Set<string>()
+const triedAndFailed = new Set<string>()
 
 export function downloadIcs(ics: string) {
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" })
@@ -31,12 +32,13 @@ export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
   const words = translation?.words ?? korean
   const [failed, setFailed] = useState<string | null>(null)
   const want = lang !== "ko" && !translation
-  const translating = want && failed !== `${notice.id}:${lang}`
+  const translating = want && failed !== `${notice.id}:${lang}` && !triedAndFailed.has(`${notice.id}:${lang}`)
 
   useEffect(() => {
     if (!want) return
     const key = `${notice.id}:${lang}`
-    if (inFlight.has(key)) return
+    // A failed translation is not retried on every remount: one try per notice and language per visit.
+    if (inFlight.has(key) || triedAndFailed.has(key)) return
     inFlight.add(key)
     fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, words: korean }) })
       .then(async (res) => {
@@ -44,7 +46,10 @@ export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
         if (!parsed.success) throw new Error("translate failed")
         saveTranslation({ id: notice.id, lang, ...parsed.data })
       })
-      .catch(() => setFailed(key))
+      .catch(() => {
+        triedAndFailed.add(key)
+        setFailed(key)
+      })
       .finally(() => inFlight.delete(key))
   }, [want, notice.id, lang, korean])
 

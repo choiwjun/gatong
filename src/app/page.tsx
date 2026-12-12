@@ -1,14 +1,14 @@
 "use client"
 
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { Board } from "@/components/Board"
 import { Result } from "@/components/Result"
 import { daysUntil, doneStore, langStore, noticesStore, saveNotice, todosOf } from "@/lib/board"
-import { DICT, LANG_NAMES, LANGS, isLang } from "@/lib/i18n"
+import { DICT, LANG_NAMES, LANGS } from "@/lib/i18n"
 import { SAMPLES } from "@/lib/samples"
-import { AnalysisSchema } from "@/lib/types"
+import { AnalysisSchema, ERROR_CODES, type ErrorCode } from "@/lib/types"
 
-type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string }
+type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; code: ErrorCode }
 type Tab = "read" | "board"
 
 function toBase64(file: File): Promise<string> {
@@ -20,13 +20,19 @@ function toBase64(file: File): Promise<string> {
   })
 }
 
-const errorOf = (json: unknown) => (typeof json === "object" && json && "error" in json && typeof json.error === "string" ? json.error : "문제가 생겼어요.")
+const isErrorCode = (v: unknown): v is ErrorCode => (ERROR_CODES as readonly unknown[]).includes(v)
+const errorOf = (json: unknown): ErrorCode => (typeof json === "object" && json && "error" in json && isErrorCode(json.error) ? json.error : "server")
 
 export default function Home() {
   const lang = useSyncExternalStore(langStore.subscribe, langStore.get, langStore.getServer)
   const notices = useSyncExternalStore(noticesStore.subscribe, noticesStore.get, noticesStore.getServer)
   const done = useSyncExternalStore(doneStore.subscribe, doneStore.get, doneStore.getServer)
   const dict = DICT[lang]
+
+  // Screen readers and the browser's own translate offer read the page language from <html lang>.
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   const [tab, setTab] = useState<Tab>("read")
   const [text, setText] = useState("")
@@ -51,13 +57,13 @@ export default function Home() {
       } else body.set("text", text)
       const res = await fetch("/api/analyze", { method: "POST", body })
       const json: unknown = await res.json().catch(() => null)
-      if (!res.ok) return setRequest({ kind: "error", message: errorOf(json) })
+      if (!res.ok) return setRequest({ kind: "error", code: errorOf(json) })
       const analysis = AnalysisSchema.safeParse(json)
-      if (!analysis.success) return setRequest({ kind: "error", message: "결과를 읽지 못했어요. 다시 해 주세요." })
+      if (!analysis.success) return setRequest({ kind: "error", code: "bad-result" })
       setCurrentId(saveNotice(analysis.data))
       setRequest({ kind: "idle" })
     } catch {
-      setRequest({ kind: "error", message: "인터넷 연결을 확인해 주세요." })
+      setRequest({ kind: "error", code: "network" })
     }
   }
 
@@ -72,22 +78,23 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:pt-10">
       <header className="mb-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-medium text-orange-600">가통 비서</p>
-          <label className="flex items-center gap-1.5 text-sm text-stone-600">
-            <span aria-hidden>🌐</span>
-            <span className="sr-only">{dict.langLabel}</span>
-            <select value={lang} onChange={(e) => isLang(e.target.value) && langStore.set(e.target.value)} className="rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm">
-              {LANGS.map((l) => (
-                <option key={l} value={l}>
-                  {LANG_NAMES[l]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <p className="text-sm font-medium text-orange-600">가통 비서 · Gatong</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{dict.tagline}</h1>
         <p className="mt-2 text-sm text-stone-600 sm:text-base">{dict.intro}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={dict.langLabel}>
+          <span aria-hidden className="text-sm">🌐</span>
+          {LANGS.map((l) => (
+            <button
+              key={l}
+              onClick={() => langStore.set(l)}
+              aria-pressed={l === lang}
+              lang={l}
+              className={`rounded-full border px-2.5 py-1 text-xs ${l === lang ? "border-orange-500 bg-orange-50 font-semibold text-orange-700" : "border-stone-300 text-stone-600 hover:bg-white"}`}
+            >
+              {LANG_NAMES[l]}
+            </button>
+          ))}
+        </div>
       </header>
 
       <nav className="sticky top-0 z-10 -mx-4 mb-5 bg-stone-50/95 px-4 py-2 backdrop-blur">
@@ -127,6 +134,7 @@ export default function Home() {
                 setFile(null)
               }}
               placeholder={dict.placeholder}
+              aria-label={dict.placeholder}
               className="h-48 w-full resize-y rounded-xl border border-stone-300 p-3 text-sm leading-relaxed focus:outline-orange-500 sm:h-56"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -134,13 +142,13 @@ export default function Home() {
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,application/pdf,.hwp,.hwpx,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx"
-                  className="hidden"
+                  className="peer sr-only"
                   onChange={(e) => {
                     setFile(e.target.files?.[0] ?? null)
                     setText("")
                   }}
                 />
-                <span className="inline-block rounded-lg border border-dashed border-stone-400 px-3 py-2.5 hover:bg-stone-50">📷 {file ? file.name : dict.upload}</span>
+                <span className="inline-block rounded-lg border border-dashed border-stone-400 px-3 py-2.5 hover:bg-stone-50 peer-focus-visible:ring-2 peer-focus-visible:ring-orange-500">📷 {file ? file.name : dict.upload}</span>
               </label>
               <button
                 onClick={analyze}
@@ -153,7 +161,7 @@ export default function Home() {
             <p className="mt-3 text-xs text-stone-500">{dict.privacy}</p>
           </section>
 
-          {request.kind === "error" && <p className="mt-6 rounded-xl bg-red-50 p-4 text-red-800">{request.message}</p>}
+          {request.kind === "error" && <p className="mt-6 rounded-xl bg-red-50 p-4 text-red-800">{dict.errors[request.code]}</p>}
 
           {current && (
             <div className="mt-8">

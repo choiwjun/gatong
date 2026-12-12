@@ -1,7 +1,20 @@
 // Made-up notices for the demo. The school and every detail are fictional.
-// Dates sit in spring 2027 so nothing shows as overdue while the app is judged. The third notice
+// Dates sit in spring 2027 so nothing shows as overdue while the app is judged. The year-typo notice
 // prints 2026 on purpose: its weekdays only fit 2027, which is what the year check should catch.
+// It comes first because catching a mistake is what this app does that a plain summary does not.
 export const SAMPLES = [
+  {
+    label: "연도 오타가 있는 안내 (검증 데모)",
+    text: `햇살중학교 가정통신문
+2027학년도 학부모 상담주간 안내
+
+학부모 상담주간을 2026. 4. 12.(월) ~ 4. 16.(금)에 운영합니다.
+상담을 원하시는 학부모님께서는 희망 일시를 적어 4월 7일(수)까지 회신해 주십시오.
+상담은 대면 또는 전화로 진행합니다.
+
+2027. 3. 31.
+햇살중학교장`,
+  },
   {
     label: "현장체험학습 (회신·납부)",
     text: `햇살초등학교 가정통신문 2027-38호
@@ -41,17 +54,5 @@ export const SAMPLES = [
 
 2027. 3. 2.
 햇살초등학교장`,
-  },
-  {
-    label: "연도 오타가 있는 안내 (검증 데모)",
-    text: `햇살중학교 가정통신문
-2027학년도 학부모 상담주간 안내
-
-학부모 상담주간을 2026. 4. 12.(월) ~ 4. 16.(금)에 운영합니다.
-상담을 원하시는 학부모님께서는 희망 일시를 적어 4월 7일(수)까지 회신해 주십시오.
-상담은 대면 또는 전화로 진행합니다.
-
-2027. 3. 31.
-햇살중학교장`,
   },
 ] as const

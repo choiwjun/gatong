@@ -28,11 +28,19 @@ const nextDay = (iso: string) => {
 }
 const esc = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n")
 
+// The same to-do gets the same id in every export, so importing again updates the calendar entry
+// instead of adding a second one.
+const uidOf = (e: CalEvent) => {
+  let h = 5381
+  for (const ch of `${e.date}|${e.title}`) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0
+  return `${ymd(e.date)}-${h.toString(36)}@gatong`
+}
+
 export function toIcs(events: CalEvent[]): string {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"
-  const body = events.flatMap((e, i) => [
+  const body = events.flatMap((e) => [
     "BEGIN:VEVENT",
-    `UID:${stamp}-${i}@gatong`,
+    `UID:${uidOf(e)}`,
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ymd(e.date)}`,
     `DTEND;VALUE=DATE:${ymd(nextDay(e.endDate ?? e.date))}`,

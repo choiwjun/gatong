@@ -26,7 +26,8 @@ browser ──(text, or file as base64)──▶ /api/analyze (Next.js route on 
                                          │
                                          ├─ HWP / HWPX → read the text on the server (src/lib/hwp.ts)
                                          ├─ PDF with a text layer → read the text on the server (unpdf)
-                                         ├─ photo or scanned PDF → sent to the model as an image/document
+                                         ├─ photo or scanned PDF → a separate model call copies the text
+                                         │    (two readings at once, the first complete one wins)
                                          ▼
                                    Amazon Bedrock · Nova 2 Lite (Converse API, forced tool call)
                                          │  JSON matching a zod schema, each field with an evidence quote
@@ -34,7 +35,8 @@ browser ──(text, or file as base64)──▶ /api/analyze (Next.js route on 
                                    verify.ts (plain code, no model)
                                          ├─ evidence quote is in the source?
                                          ├─ the amount is printed in the source? (handles 18.500원)
-                                         └─ the date is printed, and the printed weekday fits the year?
+                                         ├─ the date is printed, and the printed weekday fits the year?
+                                         └─ the dates fit together? (deadline not before the notice, end not before start)
                                          ▼
                                    result cards + ok/warn badges
 ```
@@ -43,7 +45,9 @@ Design choices:
 
 - **The model proposes and code verifies.** The model must quote its evidence. `src/lib/verify.ts` checks quotes, amounts and weekdays with ordinary string and date code, so a confident-sounding mistake still shows up as ⚠.
 - **한글 files are read directly.** Most schools post notices as HWP. Parents cannot open these on a phone without an app, and a photo of the page loses accuracy. `src/lib/hwp.ts` reads HWP 5.0 (a compound file of UTF-16 text records, including table cells) and HWPX (zipped XML) into plain text. Distribution-locked HWP files get a clear message asking for a PDF or photo.
-- **School PDFs are read, not "looked at".** Most school PDFs carry a text layer. Reading it directly is exact. When the model read table-heavy PDFs itself, it misread words and sometimes repeated a table cell until it ran out of tokens. Photos and scans still go to the model, and it returns a transcript that the checks run against.
+- **School PDFs are read, not "looked at".** Most school PDFs carry a text layer. Reading it directly is exact. When the model read table-heavy PDFs itself, it misread words and sometimes repeated a table cell until it ran out of tokens.
+- **Photos are copied first, then read like text.** A photo or scan goes to the model in its own call that only copies the text, with no extraction rules in sight. The extraction then runs on that copy exactly as on pasted text, and the 📄 view shows the copy with a note that the photo wins if they differ. An earlier version did both in one call, and the model sometimes copied its own instructions into the "original". About one scan reading in five loops on a table cell, so two readings start at once and the first complete one is used.
+- **Facts are checked against each other, not only against the text.** A reply deadline or payment date before the notice's printed date, or a period that ends before it starts, gets ⚠ even when each date is printed. A suggested year for a weekday typo must not fall months before the notice was written.
 - **Uploads are sent as base64 text.** The hosting firewall's managed rules flagged the raw bytes of 6 of 13 public PDFs as attacks (HTTP 403). Base64 cannot contain the characters those rules match.
 - **Every fact keeps its quote.** `src/lib/locate.ts` finds each quote in the original text even when spacing or middle dots differ, so the 📄 button can point at the exact sentence. A quote that cannot be found is reported, never guessed.
 - **Abuse limits.** Every public request calls a paid model, so the route has a per-IP and a daily ceiling (`PER_IP_LIMIT`, `DAILY_LIMIT`).
@@ -71,19 +75,19 @@ Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-12.
 |---|---|---|
 | Reply needed (Y/N) | 30/30 | 29/30 |
 | Reply deadline | 28/30 | 28/30 |
-| Amounts (exact set) | 26/30 | 25/30 |
+| Amounts (exact set) | 26/30 | 26/30 |
 | Payment start date | 30/30 | 29/30 |
-| All four fields right | 24/30 | 22/30 |
+| All four fields right | 24/30 | 23/30 |
 
-The original files are 14 HWP/HWPX, 13 PDF, 2 phone photos and 1 scanned PDF. Before the HWP reader, only the 16 PDFs and photos could be tested as files.
+The original files are 14 HWP/HWPX, 13 PDF, 2 phone photos and 1 scanned PDF. All three photos and scans get every field right since the text-copy step was split out; before that, one photo missed its fee and payment date.
 
-A field counts as right only when it equals the hand-made answer exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v4-text.json` and `eval/results-v4-files.json`. Earlier runs (`results-v1.json` to `results-v3-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
+A field counts as right only when it equals the hand-made answer exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v5-text.json` and `eval/results-v5-files.json`. Earlier runs (`results-v1.json` to `results-v4-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
 
 Known misses:
 - An amount given only as a unit price (per meal, per unit) is sometimes missed.
 - A notice that lists several fees, such as textbook fees in a handbook, can pull in amounts that the parent does not pay.
 - A deadline written as a phrase ("by the end of the month") is sometimes turned into a date.
-- Photos and scans are harder: the model's reading of small or tilted Korean text has errors, and the checks then show ⚠.
+- Photos and scans are harder: the copied text has small misreadings (a school name, a word in a table), so a quote may not match exactly and shows ⚠. The checks on a photo compare against the model's copy, not the paper, which the 📄 view says.
 
 Rerun it:
 

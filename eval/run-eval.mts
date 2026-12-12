@@ -5,7 +5,7 @@
 // eval/sources.csv lists where each one came from.
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { extractNotice, MODEL_ID } from "../src/lib/extract"
+import { extractNotice, MODEL_ID, transcribe } from "../src/lib/extract"
 import { noticeFromFile } from "../src/lib/file-input"
 import { verify } from "../src/lib/verify"
 
@@ -60,8 +60,9 @@ async function scoreOne(a: Record<string, string>): Promise<Row> {
     const read = file ? await noticeFromFile(file) : null
     if (read && read.kind !== "ok") throw new Error(`file not read: ${read.kind}`)
     const input = read ? read.input : { kind: "text" as const, text }
-    const ex = await extractNotice(input)
-    const an = verify({ extracted: ex, sourceText: input.kind === "text" ? input.text : (ex.transcript ?? ""), readAs: read ? read.format : "paste" })
+    const sourceText = input.kind === "text" ? input.text : await transcribe(input)
+    const ex = await extractNotice({ text: sourceText })
+    const an = verify({ extracted: ex, sourceText, readAs: read ? read.format : "paste" })
     if (read) readAs[a.id] = read.format
     const got = {
       reply_needed: ex.reply.needed ? "Y" : "N",

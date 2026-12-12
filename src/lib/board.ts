@@ -19,7 +19,8 @@ const MAX_NOTICES = 60
 
 type Store<T> = { get: () => T; getServer: () => T; set: (next: T) => void; subscribe: (fn: () => void) => () => void }
 
-function stored<T>({ key, parse, empty }: { key: string; parse: (raw: unknown) => T; empty: T }): Store<T> {
+// first is what a visitor gets before anything is saved; empty is what the server renders.
+function stored<T>({ key, parse, empty, first }: { key: string; parse: (raw: unknown) => T; empty: T; first?: () => T }): Store<T> {
   const listeners = new Set<() => void>()
   let cache: { raw: string | null; value: T } = { raw: null, value: empty }
   const get = () => {
@@ -27,7 +28,7 @@ function stored<T>({ key, parse, empty }: { key: string; parse: (raw: unknown) =
     if (raw === cache.raw) return cache.value
     let value = empty
     try {
-      value = raw === null ? empty : parse(JSON.parse(raw))
+      value = raw === null ? (first?.() ?? empty) : parse(JSON.parse(raw))
     } catch {
       value = empty
     }
@@ -66,12 +67,24 @@ export const noticesStore = stored({
 
 export const doneStore = stored({ key: "gatong.done.v1", empty: NO_DONE, parse: (raw) => z.array(z.string()).parse(raw) })
 
-export const langStore = stored<Lang>({ key: "gatong.lang", empty: "ko", parse: (raw) => (isLang(raw) ? raw : "ko") })
+// A first visit opens in the browser's language when the app speaks it, so a parent who reads
+// Vietnamese never has to find the switch.
+const browserLang = (): Lang => {
+  const tag = navigator.language.toLowerCase()
+  const code = tag.startsWith("fil") ? "tl" : tag.slice(0, 2) // Filipino browsers say fil
+  return isLang(code) ? code : "ko"
+}
 
+export const langStore = stored<Lang>({ key: "gatong.lang", empty: "ko", first: browserLang, parse: (raw) => (isLang(raw) ? raw : "ko") })
+
+// Reading the same notice again replaces the old copy instead of doubling its to-dos. It keeps the id,
+// so what the parent ticked off stays ticked; translations are dropped since the words may differ.
 export function saveNotice(analysis: Analysis): string {
-  const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+  const all = noticesStore.get()
+  const same = analysis.sourceText.trim() ? all.find((n) => n.analysis.sourceText === analysis.sourceText) : undefined
+  const id = same?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
   const notice: SavedNotice = { id, savedAt: new Date().toISOString(), analysis, translations: {} }
-  noticesStore.set([notice, ...noticesStore.get()].slice(0, MAX_NOTICES))
+  noticesStore.set([notice, ...all.filter((n) => n.id !== id)].slice(0, MAX_NOTICES))
   return id
 }
 

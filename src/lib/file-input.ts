@@ -9,6 +9,20 @@ const IMAGE = new Map<string, ImageFormat>([
   ["image/webp", "webp"],
 ])
 
+const startsWith = (bytes: Uint8Array, sig: number[], at = 0) => sig.every((b, i) => bytes[at + i] === b)
+
+// The browser's type is only a hint; the first bytes say what the file is. Anything else would reach
+// the model and come back as a server error.
+const looksLike = (bytes: Uint8Array, format: ImageFormat | "pdf"): boolean => {
+  switch (format) {
+    case "jpeg": return startsWith(bytes, [0xff, 0xd8, 0xff])
+    case "png": return startsWith(bytes, [0x89, 0x50, 0x4e, 0x47])
+    case "webp": return startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8)
+    case "pdf": return startsWith(bytes, [0x25, 0x50, 0x44, 0x46])
+    default: return false
+  }
+}
+
 // A PDF with fewer printed characters than this is treated as a scan and sent to the model as a document.
 const MIN_PDF_TEXT = 80
 
@@ -34,8 +48,8 @@ export async function noticeFromFile({ bytes, mime }: { bytes: Uint8Array; mime:
     return { kind: "ok", input: { kind: "text", text: r.text }, format: "hwp" }
   }
   const image = IMAGE.get(mime)
-  if (image) return { kind: "ok", input: { kind: "image", bytes, format: image }, format: "image" }
-  if (mime !== "application/pdf") return { kind: "unsupported" }
+  if (image) return looksLike(bytes, image) ? { kind: "ok", input: { kind: "image", bytes, format: image }, format: "image" } : { kind: "unsupported" }
+  if (mime !== "application/pdf" || !looksLike(bytes, "pdf")) return { kind: "unsupported" }
   const text = await pdfText(bytes).catch(() => "")
   return text.length >= MIN_PDF_TEXT
     ? { kind: "ok", input: { kind: "text", text }, format: "pdf" }

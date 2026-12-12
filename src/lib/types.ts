@@ -53,6 +53,10 @@ export const CheckSchema = z.discriminatedUnion("reason", [
   z.object({ status: z.literal("warn"), reason: z.literal("amount-missing"), amount: z.number() }),
   z.object({ status: z.literal("warn"), reason: z.literal("reply-without-deadline") }),
   z.object({ status: z.literal("warn"), reason: z.literal("evidence-missing") }),
+  // Facts that are each printed but do not fit together: a deadline before the notice was written,
+  // or a period that ends before it starts.
+  z.object({ status: z.literal("warn"), reason: z.literal("before-notice"), notice: isoDate }),
+  z.object({ status: z.literal("warn"), reason: z.literal("end-before-start") }),
 ])
 export type Check = z.infer<typeof CheckSchema>
 
@@ -74,3 +78,7 @@ export const AnalysisSchema = z.object({
   warnings: z.number().int(),
 })
 export type Analysis = z.infer<typeof AnalysisSchema>
+
+// What went wrong, as a code: the server never words an error, so the screen can say it in the parent's language.
+export const ERROR_CODES = ["bad-request", "too-short", "text-too-long", "file-too-big", "locked", "unsupported", "daily-limit", "unreadable-photo", "server", "network", "bad-result"] as const
+export type ErrorCode = (typeof ERROR_CODES)[number]

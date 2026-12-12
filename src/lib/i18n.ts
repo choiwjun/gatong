@@ -1,4 +1,4 @@
-import type { Check } from "./types"
+import type { Check, ErrorCode } from "./types"
 
 // Screen text for parents who read Korean less easily. Only the notice's own words (title, labels,
 // items) go to a model for translation; everything here, and every date and amount, is drawn by code
@@ -138,6 +138,7 @@ export type Dict = {
   exportAll: (n: number) => string
   savedNotices: (n: number) => string
   check: (c: Check) => string
+  errors: Record<ErrorCode, string>
   gloss: (g: GlossInput) => string[]
 }
 
@@ -220,11 +221,28 @@ const ko: Dict = {
         return "회신은 필요한데 마감일이 적혀 있지 않아요. 담임 선생님께 확인해 보세요."
       case "evidence-missing":
         return "근거 문장을 원문에서 찾지 못했어요."
+      case "before-notice":
+        return `통신문 작성일(${fmtDate(c.notice, "ko")})보다 앞선 날짜예요. 날짜를 다시 확인해 주세요.`
+      case "end-before-start":
+        return "끝나는 날이 시작하는 날보다 앞서요. 날짜를 다시 확인해 주세요."
       default: {
         const _exhaustive: never = c
         return String(_exhaustive)
       }
     }
+  },
+  errors: {
+    "bad-request": "요청을 읽지 못했어요. 통신문 글이나 파일을 넣어 주세요.",
+    "too-short": "글이 너무 짧아요. 통신문 전체를 붙여 넣어 주세요.",
+    "text-too-long": "글이 너무 길어요. 통신문 한 장 분량만 넣어 주세요.",
+    "file-too-big": "파일이 3.5MB보다 커요. 사진을 조금 작게 찍어 주세요.",
+    "locked": "암호가 걸렸거나 배포용으로 잠긴 한글 파일이에요. 화면을 찍어서 사진으로 올려 주세요.",
+    "unsupported": "사진(JPG·PNG), PDF, 한글(HWP·HWPX) 파일만 읽을 수 있어요.",
+    "daily-limit": "오늘 데모 사용량이 다 찼어요. 내일 다시 써 주세요.",
+    "unreadable-photo": "사진에서 글자를 읽지 못했어요. 통신문이 화면에 꽉 차게, 밝은 곳에서 다시 찍어 주세요.",
+    "server": "통신문을 읽다가 문제가 생겼어요. 잠시 후 다시 해 주세요.",
+    "network": "인터넷 연결을 확인해 주세요.",
+    "bad-result": "결과를 읽지 못했어요. 다시 해 주세요.",
   },
   gloss: () => [],
 }
@@ -242,6 +260,8 @@ type CheckWords = {
   amountMissing: (amount: string) => string
   replyNoDeadline: string
   evidenceMissing: string
+  beforeNotice: (notice: string) => string
+  endBeforeStart: string
 }
 
 function checkText(w: CheckWords, lang: Lang) {
@@ -267,6 +287,10 @@ function checkText(w: CheckWords, lang: Lang) {
         return w.replyNoDeadline
       case "evidence-missing":
         return w.evidenceMissing
+      case "before-notice":
+        return w.beforeNotice(fmtDate(c.notice, lang))
+      case "end-before-start":
+        return w.endBeforeStart
       default: {
         const _exhaustive: never = c
         return String(_exhaustive)
@@ -276,14 +300,14 @@ function checkText(w: CheckWords, lang: Lang) {
 }
 
 const en: Dict = {
-  tagline: "School notices, turned into a to-do list",
+  tagline: "Can't read your child's school notice? Get a checked to-do list in your language.",
   accuracyLink: "Accuracy measured on 30 public school notices",
   intro: "Finds reply deadlines, fees, things to bring and event dates, then checks each one against the original notice and marks in yellow anything that may be wrong. It also drafts the reply and calendar reminders.",
   tabRead: "Read a notice",
   tabBoard: (n) => `My to-dos${n ? ` ${n}` : ""}`,
   langLabel: "Language",
   samplePrefix: "Sample",
-  sampleLabels: ["Field trip (reply + fee)", "After-school classes (pick one)", "Year typo (check demo)"],
+  sampleLabels: ["Spot the mistake (year typo)", "Field trip (reply + fee)", "After-school classes (pick one)"],
   placeholder: "Paste the school notice text here (copy it from the school app).",
   upload: "Upload a photo, PDF or HWP file",
   analyze: "Find my to-dos",
@@ -345,9 +369,24 @@ const en: Dict = {
       amountMissing: (a) => `${a} was not found in the notice.`,
       replyNoDeadline: "A reply is needed, but no deadline is written. Ask the homeroom teacher.",
       evidenceMissing: "The source sentence was not found in the notice.",
+      beforeNotice: (n) => `This date is before the notice was written (${n}). Please check it.`,
+      endBeforeStart: "The end date is before the start date. Please check it.",
     },
     "en",
   ),
+  errors: {
+    "bad-request": "The request could not be read. Paste the notice text or add a file.",
+    "too-short": "That is too short. Paste the whole notice.",
+    "text-too-long": "That is too long. Paste one notice only.",
+    "file-too-big": "The file is larger than 3.5 MB. Take a smaller photo.",
+    "locked": "This HWP file is locked. Take a screenshot and upload it as a photo.",
+    "unsupported": "Only photos (JPG, PNG), PDF and HWP/HWPX files can be read.",
+    "daily-limit": "Today's demo limit is used up. Please try again tomorrow.",
+    "unreadable-photo": "No text could be read from the photo. Fill the screen with the notice and take it in good light.",
+    "server": "Something went wrong while reading the notice. Please try again in a moment.",
+    "network": "Check your internet connection.",
+    "bad-result": "The result could not be read. Please try again.",
+  },
   gloss: (g) => [
     g.child ? "Hello, teacher. I am the parent of [your child]." : "Hello, teacher. I am a parent.",
     `I received the notice “${g.title}”.`,
@@ -359,14 +398,14 @@ const en: Dict = {
 }
 
 const vi: Dict = {
-  tagline: "Thông báo của trường, gọn thành danh sách việc cần làm",
+  tagline: "Khó đọc thông báo của trường? Nhận danh sách việc cần làm đã kiểm tra, bằng tiếng của bạn.",
   accuracyLink: "Độ chính xác đo trên 30 thông báo công khai",
   intro: "Tìm hạn trả lời, tiền cần đóng, đồ cần mang và ngày sự kiện, rồi đối chiếu từng mục với bản gốc và tô vàng chỗ có thể sai. Ứng dụng còn soạn sẵn tin trả lời và nhắc lịch.",
   tabRead: "Đọc thông báo",
   tabBoard: (n) => `Việc cần làm${n ? ` ${n}` : ""}`,
   langLabel: "Ngôn ngữ",
   samplePrefix: "Ví dụ",
-  sampleLabels: ["Dã ngoại (phản hồi + phí)", "Lớp sau giờ học (chọn một)", "Lỗi năm (demo kiểm tra)"],
+  sampleLabels: ["Lỗi năm (demo kiểm tra)", "Dã ngoại (phản hồi + phí)", "Lớp sau giờ học (chọn một)"],
   placeholder: "Dán nội dung thông báo của trường vào đây (sao chép từ ứng dụng của trường).",
   upload: "Tải lên ảnh, PDF hoặc tệp HWP",
   analyze: "Tìm việc cần làm",
@@ -428,9 +467,24 @@ const vi: Dict = {
       amountMissing: (a) => `Không tìm thấy ${a} trong thông báo.`,
       replyNoDeadline: "Cần trả lời nhưng không ghi hạn. Hãy hỏi giáo viên chủ nhiệm.",
       evidenceMissing: "Không tìm thấy câu gốc trong thông báo.",
+      beforeNotice: (n) => `Ngày này sớm hơn ngày viết thông báo (${n}). Vui lòng kiểm tra lại.`,
+      endBeforeStart: "Ngày kết thúc sớm hơn ngày bắt đầu. Vui lòng kiểm tra lại.",
     },
     "vi",
   ),
+  errors: {
+    "bad-request": "Không đọc được yêu cầu. Hãy dán nội dung thông báo hoặc thêm tệp.",
+    "too-short": "Nội dung quá ngắn. Hãy dán toàn bộ thông báo.",
+    "text-too-long": "Nội dung quá dài. Chỉ dán một thông báo.",
+    "file-too-big": "Tệp lớn hơn 3,5 MB. Hãy chụp ảnh nhỏ hơn.",
+    "locked": "Tệp HWP này bị khóa. Hãy chụp màn hình và tải lên dưới dạng ảnh.",
+    "unsupported": "Chỉ đọc được ảnh (JPG, PNG), PDF và tệp HWP/HWPX.",
+    "daily-limit": "Hôm nay đã dùng hết lượt thử. Vui lòng thử lại vào ngày mai.",
+    "unreadable-photo": "Không đọc được chữ trong ảnh. Hãy chụp thông báo đầy màn hình, ở nơi đủ sáng.",
+    "server": "Đã có lỗi khi đọc thông báo. Vui lòng thử lại sau ít phút.",
+    "network": "Hãy kiểm tra kết nối internet.",
+    "bad-result": "Không đọc được kết quả. Vui lòng thử lại.",
+  },
   gloss: (g) => [
     g.child ? "Chào cô/thầy. Tôi là phụ huynh của [tên con]." : "Chào cô/thầy. Tôi là phụ huynh.",
     `Tôi đã nhận thông báo “${g.title}”.`,
@@ -442,14 +496,14 @@ const vi: Dict = {
 }
 
 const zh: Dict = {
-  tagline: "把学校通知变成待办清单",
+  tagline: "看不懂孩子的学校通知？用你的语言，得到核对过的待办清单。",
   accuracyLink: "基于30份公开学校通知的准确率",
   intro: "找出回执截止日、要交的钱、要带的东西和活动日期，再逐项与通知原文核对，可能有误的地方用黄色标出。还会帮你写好回复并加入日历提醒。",
   tabRead: "看通知",
   tabBoard: (n) => `我的待办${n ? ` ${n}` : ""}`,
   langLabel: "语言",
   samplePrefix: "示例",
-  sampleLabels: ["实地体验学习（回执+缴费）", "课后班报名（多选一）", "年份笔误（核对演示）"],
+  sampleLabels: ["年份笔误（核对演示）", "实地体验学习（回执+缴费）", "课后班报名（多选一）"],
   placeholder: "把学校通知的文字粘贴到这里（从学校应用中复制）。",
   upload: "上传照片、PDF 或 HWP 文件",
   analyze: "找出要做的事",
@@ -511,9 +565,24 @@ const zh: Dict = {
       amountMissing: (a) => `原文中没有找到 ${a}。`,
       replyNoDeadline: "需要回复，但没有写截止日期。请问班主任。",
       evidenceMissing: "原文中没有找到依据句子。",
+      beforeNotice: (n) => `这个日期早于通知的发布日期（${n}）。请再确认一下。`,
+      endBeforeStart: "结束日期早于开始日期。请再确认一下。",
     },
     "zh",
   ),
+  errors: {
+    "bad-request": "无法读取请求。请粘贴通知内容或上传文件。",
+    "too-short": "内容太短。请粘贴完整的通知。",
+    "text-too-long": "内容太长。请只粘贴一份通知。",
+    "file-too-big": "文件超过 3.5 MB。请拍一张小一点的照片。",
+    "locked": "这个 HWP 文件已加密。请截图后以照片上传。",
+    "unsupported": "只能读取照片（JPG、PNG）、PDF 和 HWP/HWPX 文件。",
+    "daily-limit": "今天的试用次数已用完。请明天再试。",
+    "unreadable-photo": "无法从照片中读出文字。请让通知占满画面，在光线充足处拍摄。",
+    "server": "读取通知时出了问题。请稍后再试。",
+    "network": "请检查网络连接。",
+    "bad-result": "无法读取结果。请再试一次。",
+  },
   gloss: (g) => [
     g.child ? "老师您好，我是［孩子名字］的家长。" : "老师您好，我是学生家长。",
     `已收到《${g.title}》通知。`,
@@ -525,14 +594,14 @@ const zh: Dict = {
 }
 
 const tl: Dict = {
-  tagline: "Mga abiso ng paaralan, ginawang listahan ng gagawin",
+  tagline: "Hirap basahin ang abiso ng paaralan? Kumuha ng nasuring listahan ng gagawin sa sarili mong wika.",
   accuracyLink: "Katumpakan sa 30 pampublikong abiso ng paaralan",
   intro: "Hinahanap ang deadline ng sagot, babayaran, dadalhin at petsa ng event, saka sinusuri ang bawat isa laban sa orihinal na abiso at minamarkahan ng dilaw ang maaaring mali. Gumagawa rin ng sagot at paalala sa calendar.",
   tabRead: "Basahin ang abiso",
   tabBoard: (n) => `Mga gagawin${n ? ` ${n}` : ""}`,
   langLabel: "Wika",
   samplePrefix: "Halimbawa",
-  sampleLabels: ["Field trip (sagot + bayad)", "After-school na klase (pumili ng isa)", "Maling taon (demo ng pagsuri)"],
+  sampleLabels: ["Maling taon (demo ng pagsuri)", "Field trip (sagot + bayad)", "After-school na klase (pumili ng isa)"],
   placeholder: "I-paste dito ang teksto ng abiso ng paaralan (kopyahin mula sa app ng paaralan).",
   upload: "Mag-upload ng larawan, PDF o HWP file",
   analyze: "Hanapin ang mga gagawin",
@@ -594,9 +663,24 @@ const tl: Dict = {
       amountMissing: (a) => `Hindi nakita ang ${a} sa abiso.`,
       replyNoDeadline: "Kailangang sumagot pero walang deadline. Tanungin ang adviser.",
       evidenceMissing: "Hindi nakita sa abiso ang pinagmulang pangungusap.",
+      beforeNotice: (n) => `Mas maaga ang petsang ito kaysa sa petsa ng abiso (${n}). Pakisuri ito.`,
+      endBeforeStart: "Mas maaga ang huling araw kaysa sa unang araw. Pakisuri ito.",
     },
     "tl",
   ),
+  errors: {
+    "bad-request": "Hindi mabasa ang kahilingan. I-paste ang abiso o maglagay ng file.",
+    "too-short": "Masyadong maikli. I-paste ang buong abiso.",
+    "text-too-long": "Masyadong mahaba. Isang abiso lang ang i-paste.",
+    "file-too-big": "Mas malaki sa 3.5 MB ang file. Kumuha ng mas maliit na larawan.",
+    "locked": "Naka-lock ang HWP file na ito. Kumuha ng screenshot at i-upload bilang larawan.",
+    "unsupported": "Larawan (JPG, PNG), PDF at HWP/HWPX file lang ang mababasa.",
+    "daily-limit": "Ubos na ang demo ngayong araw. Subukan ulit bukas.",
+    "unreadable-photo": "Walang mabasang teksto sa larawan. Punuin ng abiso ang screen at kumuha sa maliwanag na lugar.",
+    "server": "Nagkaproblema sa pagbasa ng abiso. Subukan ulit mamaya.",
+    "network": "Suriin ang koneksyon sa internet.",
+    "bad-result": "Hindi mabasa ang resulta. Subukan ulit.",
+  },
   gloss: (g) => [
     g.child ? "Magandang araw po, guro. Ako po ang magulang ni [anak]." : "Magandang araw po, guro. Ako po ay magulang.",
     `Natanggap ko po ang abisong “${g.title}”.`,
@@ -608,14 +692,14 @@ const tl: Dict = {
 }
 
 const ja: Dict = {
-  tagline: "学校のお知らせを、やることリストに",
+  tagline: "学校のお知らせが読みにくい？あなたの言葉で、確認済みのやることリストに。",
   accuracyLink: "公開されている学校のお知らせ30件で測った精度",
   intro: "返信の締め切り・支払うお金・持ち物・行事の日付を見つけ、ひとつずつ原文と照らし合わせて、間違っているかもしれない所を黄色で知らせます。返信文とカレンダーの通知も作ります。",
   tabRead: "お知らせを読む",
   tabBoard: (n) => `やること${n ? ` ${n}` : ""}`,
   langLabel: "言語",
   samplePrefix: "例",
-  sampleLabels: ["校外学習（返信・支払い）", "放課後教室（選んで申込）", "年の誤記（チェックのデモ）"],
+  sampleLabels: ["年の誤記（チェックのデモ）", "校外学習（返信・支払い）", "放課後教室（選んで申込）"],
   placeholder: "学校のお知らせの文章をここに貼り付けてください（学校アプリからコピー）。",
   upload: "写真・PDF・HWPファイルをアップロード",
   analyze: "やることを探す",
@@ -677,9 +761,24 @@ const ja: Dict = {
       amountMissing: (a) => `お知らせに${a}が見つかりません。`,
       replyNoDeadline: "返信が必要ですが、締め切りが書かれていません。担任の先生に確認してください。",
       evidenceMissing: "根拠の文がお知らせに見つかりません。",
+      beforeNotice: (n) => `お知らせの作成日（${n}）より前の日付です。もう一度確認してください。`,
+      endBeforeStart: "終わりの日が始まりの日より前です。もう一度確認してください。",
     },
     "ja",
   ),
+  errors: {
+    "bad-request": "リクエストを読み取れませんでした。お知らせの文を貼るか、ファイルを追加してください。",
+    "too-short": "文が短すぎます。お知らせ全体を貼ってください。",
+    "text-too-long": "文が長すぎます。お知らせ1枚分だけ貼ってください。",
+    "file-too-big": "ファイルが3.5MBを超えています。小さめの写真を撮ってください。",
+    "locked": "このHWPファイルはロックされています。画面を撮って写真としてアップロードしてください。",
+    "unsupported": "読み取れるのは写真（JPG・PNG）、PDF、HWP/HWPXファイルだけです。",
+    "daily-limit": "今日のデモ利用回数を使い切りました。明日もう一度お試しください。",
+    "unreadable-photo": "写真から文字を読み取れませんでした。お知らせを画面いっぱいに、明るい場所で撮ってください。",
+    "server": "お知らせの読み取り中に問題が起きました。少し待ってからもう一度お試しください。",
+    "network": "インターネット接続を確認してください。",
+    "bad-result": "結果を読み取れませんでした。もう一度お試しください。",
+  },
   gloss: (g) => [
     g.child ? "先生、こんにちは。［お子さんの名前］の保護者です。" : "先生、こんにちは。保護者です。",
     `「${g.title}」のお知らせを受け取りました。`,
@@ -691,14 +790,14 @@ const ja: Dict = {
 }
 
 const ru: Dict = {
-  tagline: "Школьные объявления — в список дел",
+  tagline: "Трудно читать школьные объявления? Получите проверенный список дел на своём языке.",
   accuracyLink: "Точность на 30 открытых школьных объявлениях",
   intro: "Находит сроки ответа, суммы к оплате, что взять с собой и даты событий, сверяет каждый пункт с оригиналом и выделяет жёлтым то, что может быть неверно. Также готовит ответ и напоминания в календаре.",
   tabRead: "Прочитать объявление",
   tabBoard: (n) => `Мои дела${n ? ` ${n}` : ""}`,
   langLabel: "Язык",
   samplePrefix: "Пример",
-  sampleLabels: ["Экскурсия (ответ + оплата)", "Кружки после уроков (выбор)", "Опечатка в годе (демо проверки)"],
+  sampleLabels: ["Опечатка в годе (демо проверки)", "Экскурсия (ответ + оплата)", "Кружки после уроков (выбор)"],
   placeholder: "Вставьте сюда текст объявления школы (скопируйте из школьного приложения).",
   upload: "Загрузить фото, PDF или файл HWP",
   analyze: "Найти мои дела",
@@ -760,9 +859,24 @@ const ru: Dict = {
       amountMissing: (a) => `Сумма ${a} не найдена в объявлении.`,
       replyNoDeadline: "Нужен ответ, но срок не указан. Уточните у классного руководителя.",
       evidenceMissing: "Исходное предложение не найдено в объявлении.",
+      beforeNotice: (n) => `Эта дата раньше даты объявления (${n}). Пожалуйста, проверьте.`,
+      endBeforeStart: "Дата окончания раньше даты начала. Пожалуйста, проверьте.",
     },
     "ru",
   ),
+  errors: {
+    "bad-request": "Не удалось прочитать запрос. Вставьте текст объявления или добавьте файл.",
+    "too-short": "Слишком коротко. Вставьте объявление целиком.",
+    "text-too-long": "Слишком длинно. Вставьте только одно объявление.",
+    "file-too-big": "Файл больше 3,5 МБ. Сделайте фото поменьше.",
+    "locked": "Этот файл HWP заблокирован. Сделайте снимок экрана и загрузите его как фото.",
+    "unsupported": "Читаются только фото (JPG, PNG), PDF и файлы HWP/HWPX.",
+    "daily-limit": "Дневной лимит демо исчерпан. Попробуйте завтра.",
+    "unreadable-photo": "Не удалось прочитать текст на фото. Снимите объявление на весь экран при хорошем свете.",
+    "server": "При чтении объявления произошла ошибка. Попробуйте ещё раз чуть позже.",
+    "network": "Проверьте подключение к интернету.",
+    "bad-result": "Не удалось прочитать результат. Попробуйте ещё раз.",
+  },
   gloss: (g) => [
     g.child ? "Здравствуйте! Я родитель [имя ребёнка]." : "Здравствуйте! Я родитель ученика.",
     `Объявление «${g.title}» получил(а).`,
@@ -774,14 +888,14 @@ const ru: Dict = {
 }
 
 const th: Dict = {
-  tagline: "เปลี่ยนประกาศโรงเรียนเป็นรายการสิ่งที่ต้องทำ",
+  tagline: "อ่านประกาศโรงเรียนของลูกไม่ออก? รับรายการสิ่งที่ต้องทำที่ตรวจแล้ว เป็นภาษาของคุณ",
   accuracyLink: "ความแม่นยำวัดจากประกาศโรงเรียนสาธารณะ 30 ฉบับ",
   intro: "ค้นหากำหนดตอบกลับ เงินที่ต้องจ่าย ของที่ต้องเตรียม และวันกิจกรรม แล้วตรวจแต่ละรายการกับต้นฉบับ จุดที่อาจผิดจะเป็นสีเหลือง พร้อมร่างข้อความตอบกลับและการเตือนในปฏิทิน",
   tabRead: "อ่านประกาศ",
   tabBoard: (n) => `สิ่งที่ต้องทำ${n ? ` ${n}` : ""}`,
   langLabel: "ภาษา",
   samplePrefix: "ตัวอย่าง",
-  sampleLabels: ["ทัศนศึกษา (ตอบกลับ + ค่าใช้จ่าย)", "คลาสหลังเลิกเรียน (เลือกหนึ่ง)", "ปีพิมพ์ผิด (สาธิตการตรวจ)"],
+  sampleLabels: ["ปีพิมพ์ผิด (สาธิตการตรวจ)", "ทัศนศึกษา (ตอบกลับ + ค่าใช้จ่าย)", "คลาสหลังเลิกเรียน (เลือกหนึ่ง)"],
   placeholder: "วางข้อความประกาศของโรงเรียนที่นี่ (คัดลอกจากแอปของโรงเรียน)",
   upload: "อัปโหลดรูปภาพ PDF หรือไฟล์ HWP",
   analyze: "หาสิ่งที่ต้องทำ",
@@ -843,9 +957,24 @@ const th: Dict = {
       amountMissing: (a) => `ไม่พบ ${a} ในประกาศ`,
       replyNoDeadline: "ต้องตอบกลับแต่ไม่ได้ระบุกำหนด โปรดถามครูประจำชั้น",
       evidenceMissing: "ไม่พบประโยคต้นฉบับในประกาศ",
+      beforeNotice: (n) => `วันที่นี้อยู่ก่อนวันที่ออกประกาศ (${n}) โปรดตรวจสอบอีกครั้ง`,
+      endBeforeStart: "วันสิ้นสุดอยู่ก่อนวันเริ่มต้น โปรดตรวจสอบอีกครั้ง",
     },
     "th",
   ),
+  errors: {
+    "bad-request": "อ่านคำขอไม่ได้ วางข้อความประกาศหรือเพิ่มไฟล์",
+    "too-short": "ข้อความสั้นเกินไป วางประกาศทั้งฉบับ",
+    "text-too-long": "ข้อความยาวเกินไป วางประกาศแค่ฉบับเดียว",
+    "file-too-big": "ไฟล์ใหญ่กว่า 3.5 MB ถ่ายรูปให้เล็กลง",
+    "locked": "ไฟล์ HWP นี้ถูกล็อก ถ่ายภาพหน้าจอแล้วอัปโหลดเป็นรูป",
+    "unsupported": "อ่านได้เฉพาะรูป (JPG, PNG), PDF และไฟล์ HWP/HWPX",
+    "daily-limit": "ใช้เดโมครบจำนวนของวันนี้แล้ว ลองใหม่พรุ่งนี้",
+    "unreadable-photo": "อ่านตัวอักษรจากรูปไม่ได้ ถ่ายประกาศให้เต็มจอในที่สว่าง",
+    "server": "เกิดปัญหาระหว่างอ่านประกาศ ลองใหม่อีกครั้งในอีกสักครู่",
+    "network": "ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
+    "bad-result": "อ่านผลลัพธ์ไม่ได้ ลองใหม่อีกครั้ง",
+  },
   gloss: (g) => [
     g.child ? "สวัสดีค่ะ/ครับคุณครู ผู้ปกครองของ [ชื่อลูก] ค่ะ/ครับ" : "สวัสดีค่ะ/ครับคุณครู ผู้ปกครองค่ะ/ครับ",
     `ได้รับประกาศ “${g.title}” แล้ว`,
