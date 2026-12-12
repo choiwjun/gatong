@@ -1,19 +1,20 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { calendarOf, saveTranslation, todosOf, type SavedNotice } from "@/lib/board"
-import { DICT, fmtDate, fmtRange, fmtWon, type Lang } from "@/lib/i18n"
+import { calendarOf, likelyDate, setChild as saveChild, todosOf, type SavedNotice } from "@/lib/board"
+import { DICT, fmtDate, fmtRange, fmtWon, type Dict, type Lang } from "@/lib/i18n"
 import { draftReply, toIcs } from "@/lib/reply"
-import { wordsOf, WordsSchema } from "@/lib/words"
-import { z } from "zod"
+import { requestTranslation, translationFailed } from "@/lib/translate-client"
+import type { Check } from "@/lib/types"
+import { wordsOf } from "@/lib/words"
 import { SourceView, type Focus } from "./SourceView"
 import { Badge, Both, Card, SourceButton } from "./ui"
 
-const TranslatedSchema = z.object({ words: WordsSchema, keptKorean: z.number() })
-
-// One request per notice and language, even if React mounts the effect twice.
-const inFlight = new Set<string>()
-const triedAndFailed = new Set<string>()
+// The ⚠ line says the year looks wrong; this says which date it probably is, big enough to act on.
+function Probably({ check, dict, lang }: { check: Check; dict: Dict; lang: Lang }) {
+  const likely = likelyDate(check)
+  return likely ? <p className="font-semibold text-amber-900">→ {dict.probably(fmtDate(likely, lang))}</p> : null
+}
 
 export function downloadIcs(ics: string) {
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" })
@@ -24,34 +25,21 @@ export function downloadIcs(ics: string) {
   URL.revokeObjectURL(a.href)
 }
 
-export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
+// example: the built-in sample shown before the first notice, already translated and never saved.
+export function Result({ notice, lang, knownChildren = [], example = false }: { notice: SavedNotice; lang: Lang; knownChildren?: string[]; example?: boolean }) {
   const a = notice.analysis
   const dict = DICT[lang]
   const korean = useMemo(() => wordsOf(a), [a])
   const translation = lang === "ko" ? null : notice.translations[lang]
   const words = translation?.words ?? korean
   const [failed, setFailed] = useState<string | null>(null)
-  const want = lang !== "ko" && !translation
-  const translating = want && failed !== `${notice.id}:${lang}` && !triedAndFailed.has(`${notice.id}:${lang}`)
+  const want = lang !== "ko" && !translation && !example
+  const translating = want && failed !== `${notice.id}:${lang}` && !translationFailed(notice.id, lang)
 
   useEffect(() => {
     if (!want) return
-    const key = `${notice.id}:${lang}`
-    // A failed translation is not retried on every remount: one try per notice and language per visit.
-    if (inFlight.has(key) || triedAndFailed.has(key)) return
-    inFlight.add(key)
-    fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, words: korean }) })
-      .then(async (res) => {
-        const parsed = TranslatedSchema.safeParse(res.ok ? await res.json() : null)
-        if (!parsed.success) throw new Error("translate failed")
-        saveTranslation({ id: notice.id, lang, ...parsed.data })
-      })
-      .catch(() => {
-        triedAndFailed.add(key)
-        setFailed(key)
-      })
-      .finally(() => inFlight.delete(key))
-  }, [want, notice.id, lang, korean])
+    requestTranslation({ notice, lang }).catch(() => setFailed(`${notice.id}:${lang}`))
+  }, [want, notice, lang])
 
   const [focus, setFocus] = useState<Focus | null>(null)
   const show = (evidence: string) => setFocus((f) => ({ evidence, tick: (f?.tick ?? 0) + 1 }))
@@ -64,7 +52,7 @@ export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
     [a],
   )
 
-  const [child, setChild] = useState("")
+  const [child, setChild] = useState(notice.child)
   const [choice, setChoice] = useState("")
   const [note, setNote] = useState("")
   const [copied, setCopied] = useState(false)
@@ -78,8 +66,32 @@ export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
   return (
     <div className="space-y-4">
       <div>
+        {example && (
+          <div className="mb-3 rounded-xl bg-orange-50 p-3 text-sm text-orange-900">
+            <p className="font-semibold">{dict.exampleTitle}</p>
+            <p>{dict.exampleHint}</p>
+          </div>
+        )}
         <h2 className="text-xl font-bold">{words.title}</h2>
-        {words.title !== korean.title && <p className="text-sm text-stone-400">{korean.title}</p>}
+        {words.title !== korean.title && <p className="text-sm text-stone-500">{korean.title}</p>}
+        {!example && (
+          <label className="mt-2 flex items-center gap-2 text-sm text-stone-600">
+            <span aria-hidden>👧</span>
+            <input
+              defaultValue={notice.child}
+              onBlur={(e) => e.target.value.trim() !== notice.child && saveChild({ id: notice.id, child: e.target.value.trim() })}
+              list="gatong-children"
+              placeholder={dict.childFor}
+              aria-label={dict.childFor}
+              className="min-h-10 w-full max-w-md rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            />
+            <datalist id="gatong-children">
+              {knownChildren.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </label>
+        )}
         <p className="mt-1 text-stone-600">{words.summary}</p>
         {words.summary !== korean.summary && (
           <details className="mt-1 text-sm text-stone-500">
@@ -103,6 +115,7 @@ export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
               {a.reply.deadline ? dict.replyBy(fmtDate(a.reply.deadline, lang)) : dict.replyNoDeadline}
               {words.replyMethod && <Both text={words.replyMethod} korean={korean.replyMethod} className="ml-2 text-sm font-normal text-stone-500" />}
             </p>
+            <Probably check={a.reply.check} dict={dict} lang={lang} />
             <div className="flex flex-wrap items-center gap-2">
               <Badge check={a.reply.check} dict={dict} />
               <SourceButton evidence={a.reply.evidence} active={on(a.reply.evidence)} onShow={show} label={dict.showInOriginal} />
@@ -135,6 +148,7 @@ export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
                 {dict.pay(fmtRange(a.paymentWindow.start, a.paymentWindow.end, lang))}
                 {words.windowMethod && <Both text={words.windowMethod} korean={korean.windowMethod} className="ml-2 text-sm text-stone-500" />}
               </p>
+              <Probably check={a.paymentWindow.check} dict={dict} lang={lang} />
               <div className="flex flex-wrap items-center gap-2">
                 <Badge check={a.paymentWindow.check} dict={dict} />
                 <SourceButton evidence={a.paymentWindow.evidence} active={on(a.paymentWindow.evidence)} onShow={show} label={dict.showInOriginal} />
@@ -153,6 +167,7 @@ export function Result({ notice, lang }: { notice: SavedNotice; lang: Lang }) {
                   <span className="font-semibold">{fmtRange(e.start, e.end, lang)}</span>
                   <Both text={words.eventLabels[i] ?? e.label} korean={e.label} className="ml-2 text-stone-600" />
                 </p>
+                <Probably check={e.check} dict={dict} lang={lang} />
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge check={e.check} dict={dict} />
                   <SourceButton evidence={e.evidence} active={on(e.evidence)} onShow={show} label={dict.showInOriginal} />

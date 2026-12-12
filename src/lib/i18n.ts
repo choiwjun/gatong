@@ -84,7 +84,7 @@ export type Dict = {
   accuracyLink: string
   intro: string
   tabRead: string
-  tabBoard: (n: number) => string
+  tabBoard: string
   langLabel: string
   samplePrefix: string
   // One label per entry in SAMPLES, in the same order. null keeps the Korean label.
@@ -135,6 +135,13 @@ export type Dict = {
   payTodo: string
   openNotice: string
   deleteNotice: string
+  deleted: string
+  undo: string
+  childFor: string
+  allChildren: string
+  probably: (date: string) => string
+  exampleTitle: string
+  exampleHint: string
   exportAll: (n: number) => string
   savedNotices: (n: number) => string
   check: (c: Check) => string
@@ -147,7 +154,7 @@ const ko: Dict = {
   accuracyLink: "공개 가정통신문 30장으로 잰 정확도",
   intro: "회신 마감 · 낼 돈 · 준비물 · 행사 날짜를 찾고, 원문과 한 번 더 대조해서 틀릴 수 있는 곳은 노란색으로 알려 줘요. 회신 문구와 달력 알림까지 만들어 드려요.",
   tabRead: "통신문 읽기",
-  tabBoard: (n) => `내 할 일${n ? ` ${n}` : ""}`,
+  tabBoard: "내 할 일",
   langLabel: "언어",
   samplePrefix: "예시",
   sampleLabels: null,
@@ -197,6 +204,13 @@ const ko: Dict = {
   payTodo: "납부",
   openNotice: "통신문 보기",
   deleteNotice: "삭제",
+  deleted: "통신문을 지웠어요.",
+  undo: "되돌리기",
+  childFor: "어느 아이 거예요? (선택, 이 기기에만 저장)",
+  allChildren: "전체",
+  probably: (d) => `맞는 날짜는 아마 ${d}`,
+  exampleTitle: "예시: 이렇게 읽어 드려요",
+  exampleHint: "아래는 예시 통신문을 읽은 결과예요. 위에서 예시를 고르거나 내 통신문을 넣어 보세요.",
   exportAll: (n) => `📅 남은 일 전부 달력에 넣기 (${n}개)`,
   savedNotices: (n) => `저장된 통신문 ${n}장`,
   check: (c) => {
@@ -304,7 +318,7 @@ const en: Dict = {
   accuracyLink: "Accuracy measured on 30 public school notices",
   intro: "Finds reply deadlines, fees, things to bring and event dates, then checks each one against the original notice and marks in yellow anything that may be wrong. It also drafts the reply and calendar reminders.",
   tabRead: "Read a notice",
-  tabBoard: (n) => `My to-dos${n ? ` ${n}` : ""}`,
+  tabBoard: "My to-dos",
   langLabel: "Language",
   samplePrefix: "Sample",
   sampleLabels: ["Spot the mistake (year typo)", "Field trip (reply + fee)", "After-school classes (pick one)"],
@@ -354,6 +368,13 @@ const en: Dict = {
   payTodo: "Pay",
   openNotice: "Open notice",
   deleteNotice: "Delete",
+  deleted: "Notice deleted.",
+  undo: "Undo",
+  childFor: "Which child? (optional, stays on this device)",
+  allChildren: "All",
+  probably: (d) => `Probably ${d}`,
+  exampleTitle: "Example: what you get",
+  exampleHint: "This is a sample notice, already read. Pick a sample above or paste your own.",
   exportAll: (n) => `📅 Add all open to-dos to calendar (${n})`,
   savedNotices: (n) => `${n} saved ${n === 1 ? "notice" : "notices"}`,
   check: checkText(
@@ -402,7 +423,7 @@ const vi: Dict = {
   accuracyLink: "Độ chính xác đo trên 30 thông báo công khai",
   intro: "Tìm hạn trả lời, tiền cần đóng, đồ cần mang và ngày sự kiện, rồi đối chiếu từng mục với bản gốc và tô vàng chỗ có thể sai. Ứng dụng còn soạn sẵn tin trả lời và nhắc lịch.",
   tabRead: "Đọc thông báo",
-  tabBoard: (n) => `Việc cần làm${n ? ` ${n}` : ""}`,
+  tabBoard: "Việc cần làm",
   langLabel: "Ngôn ngữ",
   samplePrefix: "Ví dụ",
   sampleLabels: ["Lỗi năm (demo kiểm tra)", "Dã ngoại (phản hồi + phí)", "Lớp sau giờ học (chọn một)"],
@@ -452,6 +473,13 @@ const vi: Dict = {
   payTodo: "Đóng tiền",
   openNotice: "Xem thông báo",
   deleteNotice: "Xóa",
+  deleted: "Đã xóa thông báo.",
+  undo: "Hoàn tác",
+  childFor: "Của con nào? (không bắt buộc, chỉ lưu trên máy này)",
+  allChildren: "Tất cả",
+  probably: (d) => `Có lẽ là ${d}`,
+  exampleTitle: "Ví dụ: kết quả trông như thế này",
+  exampleHint: "Đây là một thông báo mẫu đã được đọc. Chọn mẫu ở trên hoặc dán thông báo của bạn.",
   exportAll: (n) => `📅 Thêm mọi việc còn lại vào lịch (${n})`,
   savedNotices: (n) => `${n} thông báo đã lưu`,
   check: checkText(
@@ -500,7 +528,7 @@ const zh: Dict = {
   accuracyLink: "基于30份公开学校通知的准确率",
   intro: "找出回执截止日、要交的钱、要带的东西和活动日期，再逐项与通知原文核对，可能有误的地方用黄色标出。还会帮你写好回复并加入日历提醒。",
   tabRead: "看通知",
-  tabBoard: (n) => `我的待办${n ? ` ${n}` : ""}`,
+  tabBoard: "我的待办",
   langLabel: "语言",
   samplePrefix: "示例",
   sampleLabels: ["年份笔误（核对演示）", "实地体验学习（回执+缴费）", "课后班报名（多选一）"],
@@ -550,6 +578,13 @@ const zh: Dict = {
   payTodo: "缴费",
   openNotice: "查看通知",
   deleteNotice: "删除",
+  deleted: "已删除通知。",
+  undo: "撤销",
+  childFor: "是哪个孩子的？（可选，只存在这台设备上）",
+  allChildren: "全部",
+  probably: (d) => `可能是 ${d}`,
+  exampleTitle: "示例：结果是这样的",
+  exampleHint: "这是一份已读好的示例通知。可以在上方选示例，或粘贴你自己的通知。",
   exportAll: (n) => `📅 把所有未完成事项加入日历（${n}）`,
   savedNotices: (n) => `已保存 ${n} 份通知`,
   check: checkText(
@@ -598,7 +633,7 @@ const tl: Dict = {
   accuracyLink: "Katumpakan sa 30 pampublikong abiso ng paaralan",
   intro: "Hinahanap ang deadline ng sagot, babayaran, dadalhin at petsa ng event, saka sinusuri ang bawat isa laban sa orihinal na abiso at minamarkahan ng dilaw ang maaaring mali. Gumagawa rin ng sagot at paalala sa calendar.",
   tabRead: "Basahin ang abiso",
-  tabBoard: (n) => `Mga gagawin${n ? ` ${n}` : ""}`,
+  tabBoard: "Mga gagawin",
   langLabel: "Wika",
   samplePrefix: "Halimbawa",
   sampleLabels: ["Maling taon (demo ng pagsuri)", "Field trip (sagot + bayad)", "After-school na klase (pumili ng isa)"],
@@ -648,6 +683,13 @@ const tl: Dict = {
   payTodo: "Magbayad",
   openNotice: "Buksan ang abiso",
   deleteNotice: "Burahin",
+  deleted: "Nabura ang abiso.",
+  undo: "Ibalik",
+  childFor: "Para kaninong anak? (opsyonal, sa device lang na ito)",
+  allChildren: "Lahat",
+  probably: (d) => `Malamang ${d}`,
+  exampleTitle: "Halimbawa: ganito ang makukuha mo",
+  exampleHint: "Isang halimbawang abiso ito na nabasa na. Pumili ng halimbawa sa itaas o i-paste ang sa iyo.",
   exportAll: (n) => `📅 Idagdag sa calendar ang lahat ng natitira (${n})`,
   savedNotices: (n) => `${n} naka-save na abiso`,
   check: checkText(
@@ -696,7 +738,7 @@ const ja: Dict = {
   accuracyLink: "公開されている学校のお知らせ30件で測った精度",
   intro: "返信の締め切り・支払うお金・持ち物・行事の日付を見つけ、ひとつずつ原文と照らし合わせて、間違っているかもしれない所を黄色で知らせます。返信文とカレンダーの通知も作ります。",
   tabRead: "お知らせを読む",
-  tabBoard: (n) => `やること${n ? ` ${n}` : ""}`,
+  tabBoard: "やること",
   langLabel: "言語",
   samplePrefix: "例",
   sampleLabels: ["年の誤記（チェックのデモ）", "校外学習（返信・支払い）", "放課後教室（選んで申込）"],
@@ -746,6 +788,13 @@ const ja: Dict = {
   payTodo: "支払い",
   openNotice: "お知らせを見る",
   deleteNotice: "削除",
+  deleted: "お知らせを削除しました。",
+  undo: "元に戻す",
+  childFor: "どのお子さんの分？（任意、この端末だけに保存）",
+  allChildren: "すべて",
+  probably: (d) => `おそらく ${d}`,
+  exampleTitle: "例：このように読み取ります",
+  exampleHint: "これは読み取り済みのサンプルです。上の例を選ぶか、お手元のお知らせを貼り付けてください。",
   exportAll: (n) => `📅 残りのやることをすべてカレンダーに追加（${n}）`,
   savedNotices: (n) => `保存したお知らせ ${n}件`,
   check: checkText(
@@ -794,7 +843,7 @@ const ru: Dict = {
   accuracyLink: "Точность на 30 открытых школьных объявлениях",
   intro: "Находит сроки ответа, суммы к оплате, что взять с собой и даты событий, сверяет каждый пункт с оригиналом и выделяет жёлтым то, что может быть неверно. Также готовит ответ и напоминания в календаре.",
   tabRead: "Прочитать объявление",
-  tabBoard: (n) => `Мои дела${n ? ` ${n}` : ""}`,
+  tabBoard: "Мои дела",
   langLabel: "Язык",
   samplePrefix: "Пример",
   sampleLabels: ["Опечатка в годе (демо проверки)", "Экскурсия (ответ + оплата)", "Кружки после уроков (выбор)"],
@@ -844,6 +893,13 @@ const ru: Dict = {
   payTodo: "Оплатить",
   openNotice: "Открыть объявление",
   deleteNotice: "Удалить",
+  deleted: "Уведомление удалено.",
+  undo: "Отменить",
+  childFor: "Для какого ребёнка? (необязательно, хранится только на этом устройстве)",
+  allChildren: "Все",
+  probably: (d) => `Скорее всего, ${d}`,
+  exampleTitle: "Пример: вот что вы получите",
+  exampleHint: "Это уже прочитанное образцовое уведомление. Выберите пример выше или вставьте своё.",
   exportAll: (n) => `📅 Добавить все оставшиеся дела в календарь (${n})`,
   savedNotices: (n) => `Сохранено объявлений: ${n}`,
   check: checkText(
@@ -892,7 +948,7 @@ const th: Dict = {
   accuracyLink: "ความแม่นยำวัดจากประกาศโรงเรียนสาธารณะ 30 ฉบับ",
   intro: "ค้นหากำหนดตอบกลับ เงินที่ต้องจ่าย ของที่ต้องเตรียม และวันกิจกรรม แล้วตรวจแต่ละรายการกับต้นฉบับ จุดที่อาจผิดจะเป็นสีเหลือง พร้อมร่างข้อความตอบกลับและการเตือนในปฏิทิน",
   tabRead: "อ่านประกาศ",
-  tabBoard: (n) => `สิ่งที่ต้องทำ${n ? ` ${n}` : ""}`,
+  tabBoard: "สิ่งที่ต้องทำ",
   langLabel: "ภาษา",
   samplePrefix: "ตัวอย่าง",
   sampleLabels: ["ปีพิมพ์ผิด (สาธิตการตรวจ)", "ทัศนศึกษา (ตอบกลับ + ค่าใช้จ่าย)", "คลาสหลังเลิกเรียน (เลือกหนึ่ง)"],
@@ -942,6 +998,13 @@ const th: Dict = {
   payTodo: "ชำระเงิน",
   openNotice: "ดูประกาศ",
   deleteNotice: "ลบ",
+  deleted: "ลบประกาศแล้ว",
+  undo: "เลิกทำ",
+  childFor: "ของลูกคนไหน? (ไม่บังคับ เก็บไว้ในเครื่องนี้เท่านั้น)",
+  allChildren: "ทั้งหมด",
+  probably: (d) => `น่าจะเป็น ${d}`,
+  exampleTitle: "ตัวอย่าง: ผลลัพธ์จะเป็นแบบนี้",
+  exampleHint: "นี่คือประกาศตัวอย่างที่อ่านแล้ว เลือกตัวอย่างด้านบนหรือวางประกาศของคุณเอง",
   exportAll: (n) => `📅 เพิ่มสิ่งที่เหลือทั้งหมดในปฏิทิน (${n})`,
   savedNotices: (n) => `ประกาศที่บันทึกไว้ ${n} ฉบับ`,
   check: checkText(

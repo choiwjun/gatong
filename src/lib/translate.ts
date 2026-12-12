@@ -9,7 +9,8 @@ const toolSchema: DocumentType = JSON.parse(JSON.stringify(z.toJSONSchema(WordsS
 
 const prompt = (lang: Lang) => `You translate the fields of one Korean school notice for a parent who reads ${LANG_ENGLISH[lang]}.
 Fields: title and summary of the notice; replyMethod (how to send the reply); windowMethod (how the fee is paid);
-payLabels (what each fee is for); items (things the student brings to school, e.g. 도시락 = packed lunch);
+payLabels (what each fee is for); items (things the student brings to school: name the object itself, as a parent
+would ask for it in a shop, e.g. 도시락 = packed lunch box, 실내화 = indoor shoes, 물통 = water bottle);
 eventLabels (school events); choices (options on the reply slip).
 Rules:
 - Translate every field. Arrays keep the same length and order. An empty string stays empty.

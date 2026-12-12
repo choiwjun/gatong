@@ -14,4 +14,6 @@ export function allow({ ip, cost = 1 }: { ip: string; cost?: number }): boolean 
   return true
 }
 
-export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local"
+// CloudFront writes the viewer's address itself and overwrites any value the client sends, so it can't be
+// spoofed the way the first X-Forwarded-For entry can. It reads "ip:port" (IPv6 has more colons).
+export const clientIp = (req: Request) => req.headers.get("cloudfront-viewer-address")?.replace(/:\d+$/, "") || "local"

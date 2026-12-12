@@ -1,16 +1,18 @@
 import { z } from "zod"
 import { isLang, LANGS, type Dict, type Lang } from "./i18n"
 import type { CalEvent } from "./reply"
-import { AnalysisSchema, type Analysis } from "./types"
+import { AnalysisSchema, type Analysis, type Check } from "./types"
 import { WordsSchema, type Words } from "./words"
 
 // Everything the parent saves lives in this browser's localStorage, never on the server.
 // Each key is parsed with a schema on read, since storage is outside the app's control.
 
-const SavedNoticeSchema = z.object({
+export const SavedNoticeSchema = z.object({
   id: z.string(),
   savedAt: z.string(),
   analysis: AnalysisSchema,
+  // Which child the notice is for, as the parent types it ("첫째", a name). It never leaves the device.
+  child: z.string().max(30).default(""),
   translations: z.partialRecord(z.enum(LANGS), z.object({ words: WordsSchema, keptKorean: z.number() })),
 })
 export type SavedNotice = z.infer<typeof SavedNoticeSchema>
@@ -83,7 +85,7 @@ export function saveNotice(analysis: Analysis): string {
   const all = noticesStore.get()
   const same = analysis.sourceText.trim() ? all.find((n) => n.analysis.sourceText === analysis.sourceText) : undefined
   const id = same?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
-  const notice: SavedNotice = { id, savedAt: new Date().toISOString(), analysis, translations: {} }
+  const notice: SavedNotice = { id, savedAt: new Date().toISOString(), analysis, child: same?.child ?? "", translations: {} }
   noticesStore.set([notice, ...all.filter((n) => n.id !== id)].slice(0, MAX_NOTICES))
   return id
 }
@@ -92,9 +94,29 @@ export function saveTranslation({ id, lang, words, keptKorean }: { id: string; l
   noticesStore.set(noticesStore.get().map((n) => (n.id === id ? { ...n, translations: { ...n.translations, [lang]: { words, keptKorean } } } : n)))
 }
 
-export function deleteNotice(id: string) {
+export function setChild({ id, child }: { id: string; child: string }) {
+  noticesStore.set(noticesStore.get().map((n) => (n.id === id ? { ...n, child: child.slice(0, 30) } : n)))
+}
+
+// The children the parent has named, in the order they first appear.
+export const childrenOf = (notices: SavedNotice[]): string[] => [...new Set(notices.map((n) => n.child.trim()).filter((c) => c !== ""))]
+
+// What a delete removed, so it can be put back.
+export type Deleted = { notice: SavedNotice; done: string[] }
+
+export function deleteNotice(id: string): Deleted | null {
+  const notice = noticesStore.get().find((n) => n.id === id)
+  if (!notice) return null
+  const done = doneStore.get().filter((k) => k.startsWith(`${id}:`))
   noticesStore.set(noticesStore.get().filter((n) => n.id !== id))
   doneStore.set(doneStore.get().filter((k) => !k.startsWith(`${id}:`)))
+  return { notice, done }
+}
+
+export function restoreNotice({ notice, done }: Deleted) {
+  const all = noticesStore.get().filter((n) => n.id !== notice.id)
+  noticesStore.set([...all, notice].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, MAX_NOTICES))
+  doneStore.set([...new Set([...doneStore.get(), ...done])])
 }
 
 export function toggleDone(key: string) {
@@ -174,4 +196,9 @@ export function calendarOf({ todos, wordsOf, dict }: { todos: Todo[]; wordsOf: (
     const words = wordsOf(todo.noticeId)
     return [{ title: `${todoTitle({ todo, words, dict })}: ${words.title}`, date: todo.start ?? todo.due, endDate: todo.start ? todo.due : null }]
   })
+}
+
+// When the printed weekday fits another year, the date the school most likely meant.
+export function likelyDate(check: Check): string | null {
+  return check.reason === "weekday-mismatch" && check.fitsYear ? `${check.fitsYear}${check.iso.slice(4)}` : null
 }

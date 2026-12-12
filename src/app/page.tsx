@@ -3,7 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { Board } from "@/components/Board"
 import { Result } from "@/components/Result"
-import { daysUntil, doneStore, langStore, noticesStore, saveNotice, todosOf } from "@/lib/board"
+import { childrenOf, daysUntil, doneStore, langStore, noticesStore, saveNotice, todosOf } from "@/lib/board"
+import { EXAMPLE } from "@/lib/example"
 import { DICT, LANG_NAMES, LANGS } from "@/lib/i18n"
 import { SAMPLES } from "@/lib/samples"
 import { AnalysisSchema, ERROR_CODES, type ErrorCode } from "@/lib/types"
@@ -89,7 +90,7 @@ export default function Home() {
               onClick={() => langStore.set(l)}
               aria-pressed={l === lang}
               lang={l}
-              className={`rounded-full border px-2.5 py-1 text-xs ${l === lang ? "border-orange-500 bg-orange-50 font-semibold text-orange-700" : "border-stone-300 text-stone-600 hover:bg-white"}`}
+              className={`min-h-9 rounded-full border px-3 text-sm ${l === lang ? "border-orange-500 bg-orange-50 font-semibold text-orange-700" : "border-stone-300 text-stone-600 hover:bg-white"}`}
             >
               {LANG_NAMES[l]}
             </button>
@@ -103,7 +104,8 @@ export default function Home() {
             {dict.tabRead}
           </button>
           <button onClick={() => setTab("board")} className={tabClass("board")}>
-            {dict.tabBoard(urgent)}
+            {dict.tabBoard}
+            {urgent > 0 && <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-orange-600 px-1.5 text-xs font-bold text-white">{urgent}</span>}
           </button>
         </div>
       </nav>
@@ -121,7 +123,7 @@ export default function Home() {
                     setText(s.text)
                     setFile(null)
                   }}
-                  className="rounded-full border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100"
+                  className="min-h-10 rounded-full border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100"
                 >
                   {dict.samplePrefix}: {dict.sampleLabels?.[i] ?? s.label}
                 </button>
@@ -163,16 +165,23 @@ export default function Home() {
 
           {request.kind === "error" && <p className="mt-6 rounded-xl bg-red-50 p-4 text-red-800">{dict.errors[request.code]}</p>}
 
-          {current && (
+          {current ? (
             <div className="mt-8">
-              <Result key={current.id} notice={current} lang={lang} />
+              <Result key={current.id} notice={current} lang={lang} knownChildren={childrenOf(notices)} />
             </div>
+          ) : (
+            notices.length === 0 &&
+            request.kind !== "loading" && (
+              <div className="mt-8">
+                <Result key="example" notice={EXAMPLE} lang={lang} example />
+              </div>
+            )
           )}
         </>
       )}
 
-      <footer className="mt-12 text-center text-xs text-stone-400">
-        <a href="https://github.com/choiwjun/gatong#accuracy" className="underline underline-offset-2 hover:text-stone-600">
+      <footer className="mt-12 text-center text-xs text-stone-500">
+        <a href="https://github.com/choiwjun/gatong#accuracy" className="underline underline-offset-2 hover:text-stone-700">
           {dict.accuracyLink}
         </a>
         {" · AWS Amplify + Amazon Bedrock"}

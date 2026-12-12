@@ -25,7 +25,7 @@ export function SourceButton({ evidence, active, onShow, label }: { evidence: st
   return (
     <button
       onClick={() => onShow(evidence)}
-      className={`rounded-md border px-2 py-0.5 text-xs ${active ? "border-orange-500 bg-orange-50 text-orange-700" : "border-stone-300 text-stone-500 hover:bg-stone-100"}`}
+      className={`min-h-8 rounded-md border px-2.5 py-1 text-xs ${active ? "border-orange-500 bg-orange-50 text-orange-700" : "border-stone-300 text-stone-600 hover:bg-stone-100"}`}
     >
       📄 {label}
     </button>
@@ -37,7 +37,7 @@ export function Both({ text, korean, className = "" }: { text: string; korean: s
   return (
     <span className={className}>
       {text}
-      {text !== korean && korean && <span className="ml-1.5 text-xs font-normal text-stone-400">{korean}</span>}
+      {text !== korean && korean && <span className="ml-1.5 text-xs font-normal text-stone-500">{korean}</span>}
     </span>
   )
 }

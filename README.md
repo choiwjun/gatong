@@ -6,6 +6,16 @@ Gatong reads one notice and shows only what the parent has to do. Then it **chec
 
 Live demo (preview): https://preview-eivb--gatong.amplify.app
 
+![Gatong reading a sample notice: the to-do cards, a year-typo warning, the source sentence underlined, the same result in Vietnamese and the to-do list](docs/demo.gif)
+
+*The notice in this recording is a sample we wrote, not a real school letter.*
+
+## Who it is for
+
+An illustrative example, not a real user: a mother who moved from Hanoi two years ago has a son in fourth grade. Every week his school sends a notice in Korean, sometimes as a 한글 file her phone cannot open. She can read the dates, but not whether a reply is needed, how much to pay or until when. A translation app gives her a paragraph of loose Vietnamese, and she cannot tell whether "4월 7일" survived it. Gatong gives her three cards in Vietnamese: reply by Wednesday 7 April, pay ₩18,500 from 13 to 15 April, bring a packed lunch. Each card has a ✓ that says the date was found in the original, or a yellow ⚠ that tells her to ask the teacher about that one line.
+
+More than 200,000 students from immigrant families attend Korean elementary, middle and high schools: 202,208 on 1 April 2025, about 4% of all students ([2025 basic education statistics, as reported](https://www.hankyung.com/article/2025082884431)). Their parents get the same notices as everyone else.
+
 ## What it does
 
 - Paste the text, or upload the notice as a 한글 file (HWP or HWPX), a PDF or a photo.
@@ -18,6 +28,9 @@ Live demo (preview): https://preview-eivb--gatong.amplify.app
 - **8 languages** for parents who do not read Korean well: Korean, English, Vietnamese, Chinese, Filipino, Japanese, Russian and Thai. See [Translation](#translation) for what is translated and what is not.
 - One click downloads an `.ics` file with the deadlines and events, each with a reminder the day before.
 - A reply draft is built from the checked fields only. The child's name stays in the browser and is never sent.
+- **One list for several children.** Each saved notice can be labeled with a child's name (kept only in this browser), and My to-dos can be filtered by child.
+- Deleting a notice can be undone for a few seconds, and switching the language translates the titles of notices saved earlier.
+- A first visit shows a finished example in the reader's language, so the result is visible before anything is pasted.
 
 ## How it works
 
@@ -50,7 +63,9 @@ Design choices:
 - **Facts are checked against each other, not only against the text.** A reply deadline or payment date before the notice's printed date, or a period that ends before it starts, gets ⚠ even when each date is printed. A suggested year for a weekday typo must not fall months before the notice was written.
 - **Uploads are sent as base64 text.** The hosting firewall's managed rules flagged the raw bytes of 6 of 13 public PDFs as attacks (HTTP 403). Base64 cannot contain the characters those rules match.
 - **Every fact keeps its quote.** `src/lib/locate.ts` finds each quote in the original text even when spacing or middle dots differ, so the 📄 button can point at the exact sentence. A quote that cannot be found is reported, never guessed.
-- **Abuse limits.** Every public request calls a paid model, so the route has a per-IP and a daily ceiling (`PER_IP_LIMIT`, `DAILY_LIMIT`).
+- **The summary cannot carry a wrong date.** The one-line summary is free text, so code removes any date or amount from it (`plainSummary` in `verify.ts`). Dates and amounts appear only in the checked cards.
+- **Abuse limits.** Every public request calls a paid model, so the route has a per-IP and a daily ceiling (`PER_IP_LIMIT`, `DAILY_LIMIT`). The IP comes from the `CloudFront-Viewer-Address` header, which CloudFront sets itself, not from `X-Forwarded-For`, whose first entry a client can fake.
+- **Security headers.** `next.config.ts` sets a Content Security Policy that allows only the app's own origin (no third-party scripts, no framing), HSTS, `nosniff` and a strict referrer policy.
 
 ### Translation
 
@@ -74,14 +89,14 @@ Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-12.
 | Field | Pasted text (30) | Original file as posted (30) |
 |---|---|---|
 | Reply needed (Y/N) | 30/30 | 29/30 |
-| Reply deadline | 28/30 | 28/30 |
+| Reply deadline | 28/30 | 27/30 |
 | Amounts (exact set) | 26/30 | 26/30 |
-| Payment start date | 30/30 | 29/30 |
+| Payment start date | 30/30 | 30/30 |
 | All four fields right | 24/30 | 23/30 |
 
 The original files are 14 HWP/HWPX, 13 PDF, 2 phone photos and 1 scanned PDF. All three photos and scans get every field right since the text-copy step was split out; before that, one photo missed its fee and payment date.
 
-A field counts as right only when it equals the hand-made answer exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v5-text.json` and `eval/results-v5-files.json`. Earlier runs (`results-v1.json` to `results-v4-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
+A field counts as right only when it equals the hand-made answer exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v6-text.json` and `eval/results-v6-files.json`. Runs are not fully repeatable even at temperature 0: the previous run (`results-v5-*`) differs on two file fields, and notice 13 got a made-up reply deadline in one of four runs. Earlier runs (`results-v1.json` to `results-v4-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
 
 Known misses:
 - An amount given only as a unit price (per meal, per unit) is sometimes missed.
