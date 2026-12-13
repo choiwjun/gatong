@@ -142,6 +142,7 @@ export type Dict = {
   probably: (date: string) => string
   exampleTitle: string
   exampleHint: string
+  preRead: string
   exportAll: (n: number) => string
   savedNotices: (n: number) => string
   check: (c: Check) => string
@@ -211,6 +212,7 @@ const ko: Dict = {
   probably: (d) => `맞는 날짜는 아마 ${d}`,
   exampleTitle: "예시: 이렇게 읽어 드려요",
   exampleHint: "아래는 예시 통신문을 읽은 결과예요. 위에서 예시를 고르거나 내 통신문을 넣어 보세요.",
+  preRead: "이 예시는 앱과 같은 코드로 미리 읽어 둬서 바로 열려요. 직접 넣은 통신문은 지금 새로 읽어요.",
   exportAll: (n) => `📅 남은 일 전부 달력에 넣기 (${n}개)`,
   savedNotices: (n) => `저장된 통신문 ${n}장`,
   check: (c) => {
@@ -252,7 +254,7 @@ const ko: Dict = {
     "file-too-big": "파일이 3.5MB보다 커요. 사진을 조금 작게 찍어 주세요.",
     "locked": "암호가 걸렸거나 배포용으로 잠긴 한글 파일이에요. 화면을 찍어서 사진으로 올려 주세요.",
     "unsupported": "사진(JPG·PNG), PDF, 한글(HWP·HWPX) 파일만 읽을 수 있어요.",
-    "daily-limit": "오늘 데모 사용량이 다 찼어요. 내일 다시 써 주세요.",
+    "daily-limit": "오늘 실시간 데모 사용량이 다 찼어요. 위의 예시는 계속 열 수 있어요. 내 통신문은 내일 다시 넣어 주세요.",
     "unreadable-photo": "사진에서 글자를 읽지 못했어요. 통신문이 화면에 꽉 차게, 밝은 곳에서 다시 찍어 주세요.",
     "server": "통신문을 읽다가 문제가 생겼어요. 잠시 후 다시 해 주세요.",
     "network": "인터넷 연결을 확인해 주세요.",
@@ -375,6 +377,7 @@ const en: Dict = {
   probably: (d) => `Probably ${d}`,
   exampleTitle: "Example: what you get",
   exampleHint: "This is a sample notice, already read. Pick a sample above or paste your own.",
+  preRead: "This sample was read ahead of time by the same code, so it opens instantly. A notice you paste is read live.",
   exportAll: (n) => `📅 Add all open to-dos to calendar (${n})`,
   savedNotices: (n) => `${n} saved ${n === 1 ? "notice" : "notices"}`,
   check: checkText(
@@ -402,7 +405,7 @@ const en: Dict = {
     "file-too-big": "The file is larger than 3.5 MB. Take a smaller photo.",
     "locked": "This HWP file is locked. Take a screenshot and upload it as a photo.",
     "unsupported": "Only photos (JPG, PNG), PDF and HWP/HWPX files can be read.",
-    "daily-limit": "Today's demo limit is used up. Please try again tomorrow.",
+    "daily-limit": "Today's live demo limit is used up. The samples above still open. Please try your own notice tomorrow.",
     "unreadable-photo": "No text could be read from the photo. Fill the screen with the notice and take it in good light.",
     "server": "Something went wrong while reading the notice. Please try again in a moment.",
     "network": "Check your internet connection.",
@@ -480,6 +483,7 @@ const vi: Dict = {
   probably: (d) => `Có lẽ là ${d}`,
   exampleTitle: "Ví dụ: kết quả trông như thế này",
   exampleHint: "Đây là một thông báo mẫu đã được đọc. Chọn mẫu ở trên hoặc dán thông báo của bạn.",
+  preRead: "Mẫu này đã được đọc trước bằng cùng mã nên mở ngay. Thông báo bạn dán vào sẽ được đọc trực tiếp.",
   exportAll: (n) => `📅 Thêm mọi việc còn lại vào lịch (${n})`,
   savedNotices: (n) => `${n} thông báo đã lưu`,
   check: checkText(
@@ -507,7 +511,7 @@ const vi: Dict = {
     "file-too-big": "Tệp lớn hơn 3,5 MB. Hãy chụp ảnh nhỏ hơn.",
     "locked": "Tệp HWP này bị khóa. Hãy chụp màn hình và tải lên dưới dạng ảnh.",
     "unsupported": "Chỉ đọc được ảnh (JPG, PNG), PDF và tệp HWP/HWPX.",
-    "daily-limit": "Hôm nay đã dùng hết lượt thử. Vui lòng thử lại vào ngày mai.",
+    "daily-limit": "Hôm nay đã dùng hết lượt thử trực tiếp. Các mẫu ở trên vẫn mở được. Vui lòng thử thông báo của bạn vào ngày mai.",
     "unreadable-photo": "Không đọc được chữ trong ảnh. Hãy chụp thông báo đầy màn hình, ở nơi đủ sáng.",
     "server": "Đã có lỗi khi đọc thông báo. Vui lòng thử lại sau ít phút.",
     "network": "Hãy kiểm tra kết nối internet.",
@@ -585,6 +589,7 @@ const zh: Dict = {
   probably: (d) => `可能是 ${d}`,
   exampleTitle: "示例：结果是这样的",
   exampleHint: "这是一份已读好的示例通知。可以在上方选示例，或粘贴你自己的通知。",
+  preRead: "这个示例已用同一套程序提前读好，所以能立即打开。你粘贴的通知会实时读取。",
   exportAll: (n) => `📅 把所有未完成事项加入日历（${n}）`,
   savedNotices: (n) => `已保存 ${n} 份通知`,
   check: checkText(
@@ -612,7 +617,7 @@ const zh: Dict = {
     "file-too-big": "文件超过 3.5 MB。请拍一张小一点的照片。",
     "locked": "这个 HWP 文件已加密。请截图后以照片上传。",
     "unsupported": "只能读取照片（JPG、PNG）、PDF 和 HWP/HWPX 文件。",
-    "daily-limit": "今天的试用次数已用完。请明天再试。",
+    "daily-limit": "今天的实时试用次数已用完。上方的示例仍可打开。请明天再试你自己的通知。",
     "unreadable-photo": "无法从照片中读出文字。请让通知占满画面，在光线充足处拍摄。",
     "server": "读取通知时出了问题。请稍后再试。",
     "network": "请检查网络连接。",
@@ -690,6 +695,7 @@ const tl: Dict = {
   probably: (d) => `Malamang ${d}`,
   exampleTitle: "Halimbawa: ganito ang makukuha mo",
   exampleHint: "Isang halimbawang abiso ito na nabasa na. Pumili ng halimbawa sa itaas o i-paste ang sa iyo.",
+  preRead: "Nabasa na nang maaga ang halimbawang ito gamit ang parehong code, kaya agad itong bumubukas. Ang abisong i-paste mo ay babasahin nang live.",
   exportAll: (n) => `📅 Idagdag sa calendar ang lahat ng natitira (${n})`,
   savedNotices: (n) => `${n} naka-save na abiso`,
   check: checkText(
@@ -717,7 +723,7 @@ const tl: Dict = {
     "file-too-big": "Mas malaki sa 3.5 MB ang file. Kumuha ng mas maliit na larawan.",
     "locked": "Naka-lock ang HWP file na ito. Kumuha ng screenshot at i-upload bilang larawan.",
     "unsupported": "Larawan (JPG, PNG), PDF at HWP/HWPX file lang ang mababasa.",
-    "daily-limit": "Ubos na ang demo ngayong araw. Subukan ulit bukas.",
+    "daily-limit": "Ubos na ang live demo ngayong araw. Bumubukas pa rin ang mga halimbawa sa itaas. Subukan ang sarili mong abiso bukas.",
     "unreadable-photo": "Walang mabasang teksto sa larawan. Punuin ng abiso ang screen at kumuha sa maliwanag na lugar.",
     "server": "Nagkaproblema sa pagbasa ng abiso. Subukan ulit mamaya.",
     "network": "Suriin ang koneksyon sa internet.",
@@ -795,6 +801,7 @@ const ja: Dict = {
   probably: (d) => `おそらく ${d}`,
   exampleTitle: "例：このように読み取ります",
   exampleHint: "これは読み取り済みのサンプルです。上の例を選ぶか、お手元のお知らせを貼り付けてください。",
+  preRead: "このサンプルは同じプログラムで事前に読み取ってあるので、すぐに開きます。貼り付けたお知らせはその場で読み取ります。",
   exportAll: (n) => `📅 残りのやることをすべてカレンダーに追加（${n}）`,
   savedNotices: (n) => `保存したお知らせ ${n}件`,
   check: checkText(
@@ -822,7 +829,7 @@ const ja: Dict = {
     "file-too-big": "ファイルが3.5MBを超えています。小さめの写真を撮ってください。",
     "locked": "このHWPファイルはロックされています。画面を撮って写真としてアップロードしてください。",
     "unsupported": "読み取れるのは写真（JPG・PNG）、PDF、HWP/HWPXファイルだけです。",
-    "daily-limit": "今日のデモ利用回数を使い切りました。明日もう一度お試しください。",
+    "daily-limit": "今日のライブデモ利用回数を使い切りました。上のサンプルは引き続き開けます。お手元のお知らせは明日お試しください。",
     "unreadable-photo": "写真から文字を読み取れませんでした。お知らせを画面いっぱいに、明るい場所で撮ってください。",
     "server": "お知らせの読み取り中に問題が起きました。少し待ってからもう一度お試しください。",
     "network": "インターネット接続を確認してください。",
@@ -900,6 +907,7 @@ const ru: Dict = {
   probably: (d) => `Скорее всего, ${d}`,
   exampleTitle: "Пример: вот что вы получите",
   exampleHint: "Это уже прочитанное образцовое уведомление. Выберите пример выше или вставьте своё.",
+  preRead: "Этот пример заранее прочитан тем же кодом, поэтому открывается сразу. Вставленное вами уведомление читается в реальном времени.",
   exportAll: (n) => `📅 Добавить все оставшиеся дела в календарь (${n})`,
   savedNotices: (n) => `Сохранено объявлений: ${n}`,
   check: checkText(
@@ -927,7 +935,7 @@ const ru: Dict = {
     "file-too-big": "Файл больше 3,5 МБ. Сделайте фото поменьше.",
     "locked": "Этот файл HWP заблокирован. Сделайте снимок экрана и загрузите его как фото.",
     "unsupported": "Читаются только фото (JPG, PNG), PDF и файлы HWP/HWPX.",
-    "daily-limit": "Дневной лимит демо исчерпан. Попробуйте завтра.",
+    "daily-limit": "Дневной лимит живого демо исчерпан. Примеры выше по-прежнему открываются. Своё уведомление попробуйте завтра.",
     "unreadable-photo": "Не удалось прочитать текст на фото. Снимите объявление на весь экран при хорошем свете.",
     "server": "При чтении объявления произошла ошибка. Попробуйте ещё раз чуть позже.",
     "network": "Проверьте подключение к интернету.",
@@ -1005,6 +1013,7 @@ const th: Dict = {
   probably: (d) => `น่าจะเป็น ${d}`,
   exampleTitle: "ตัวอย่าง: ผลลัพธ์จะเป็นแบบนี้",
   exampleHint: "นี่คือประกาศตัวอย่างที่อ่านแล้ว เลือกตัวอย่างด้านบนหรือวางประกาศของคุณเอง",
+  preRead: "ตัวอย่างนี้อ่านไว้ล่วงหน้าด้วยโค้ดเดียวกัน จึงเปิดได้ทันที ประกาศที่คุณวางจะถูกอ่านแบบสด",
   exportAll: (n) => `📅 เพิ่มสิ่งที่เหลือทั้งหมดในปฏิทิน (${n})`,
   savedNotices: (n) => `ประกาศที่บันทึกไว้ ${n} ฉบับ`,
   check: checkText(
@@ -1032,7 +1041,7 @@ const th: Dict = {
     "file-too-big": "ไฟล์ใหญ่กว่า 3.5 MB ถ่ายรูปให้เล็กลง",
     "locked": "ไฟล์ HWP นี้ถูกล็อก ถ่ายภาพหน้าจอแล้วอัปโหลดเป็นรูป",
     "unsupported": "อ่านได้เฉพาะรูป (JPG, PNG), PDF และไฟล์ HWP/HWPX",
-    "daily-limit": "ใช้เดโมครบจำนวนของวันนี้แล้ว ลองใหม่พรุ่งนี้",
+    "daily-limit": "ใช้เดโมสดครบจำนวนของวันนี้แล้ว ตัวอย่างด้านบนยังเปิดได้ ลองประกาศของคุณใหม่พรุ่งนี้",
     "unreadable-photo": "อ่านตัวอักษรจากรูปไม่ได้ ถ่ายประกาศให้เต็มจอในที่สว่าง",
     "server": "เกิดปัญหาระหว่างอ่านประกาศ ลองใหม่อีกครั้งในอีกสักครู่",
     "network": "ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",

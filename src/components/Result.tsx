@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { calendarOf, likelyDate, setChild as saveChild, todosOf, type SavedNotice } from "@/lib/board"
 import { DICT, fmtDate, fmtRange, fmtWon, type Dict, type Lang } from "@/lib/i18n"
 import { draftReply, toIcs } from "@/lib/reply"
+import { preReadFor } from "@/lib/samples-read"
 import { requestTranslation, translationFailed } from "@/lib/translate-client"
 import type { Check } from "@/lib/types"
 import { wordsOf } from "@/lib/words"
@@ -72,6 +73,7 @@ export function Result({ notice, lang, knownChildren = [], example = false }: { 
             <p>{dict.exampleHint}</p>
           </div>
         )}
+        {!example && preReadFor(a.sourceText) && <p className="mb-2 text-xs text-stone-500">{dict.preRead}</p>}
         <h2 className="text-xl font-bold">{words.title}</h2>
         {words.title !== korean.title && <p className="text-sm text-stone-500">{korean.title}</p>}
         {!example && (

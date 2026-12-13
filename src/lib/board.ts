@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { isLang, LANGS, type Dict, type Lang } from "./i18n"
 import type { CalEvent } from "./reply"
-import { AnalysisSchema, type Analysis, type Check } from "./types"
+import { AnalysisSchema, type Check } from "./types"
 import { WordsSchema, type Words } from "./words"
 
 // Everything the parent saves lives in this browser's localStorage, never on the server.
@@ -81,11 +81,11 @@ export const langStore = stored<Lang>({ key: "gatong.lang", empty: "ko", first: 
 
 // Reading the same notice again replaces the old copy instead of doubling its to-dos. It keeps the id,
 // so what the parent ticked off stays ticked; translations are dropped since the words may differ.
-export function saveNotice(analysis: Analysis): string {
+export function saveNotice({ analysis, translations = {} }: Pick<SavedNotice, "analysis"> & Partial<Pick<SavedNotice, "translations">>): string {
   const all = noticesStore.get()
   const same = analysis.sourceText.trim() ? all.find((n) => n.analysis.sourceText === analysis.sourceText) : undefined
   const id = same?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
-  const notice: SavedNotice = { id, savedAt: new Date().toISOString(), analysis, child: same?.child ?? "", translations: {} }
+  const notice: SavedNotice = { id, savedAt: new Date().toISOString(), analysis, child: same?.child ?? "", translations }
   noticesStore.set([notice, ...all.filter((n) => n.id !== id)].slice(0, MAX_NOTICES))
   return id
 }

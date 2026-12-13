@@ -4,9 +4,9 @@ import { useEffect, useState, useSyncExternalStore } from "react"
 import { Board } from "@/components/Board"
 import { Result } from "@/components/Result"
 import { childrenOf, daysUntil, doneStore, langStore, noticesStore, saveNotice, todosOf } from "@/lib/board"
-import { EXAMPLE } from "@/lib/example"
 import { DICT, LANG_NAMES, LANGS } from "@/lib/i18n"
 import { SAMPLES } from "@/lib/samples"
+import { EXAMPLE, preReadFor } from "@/lib/samples-read"
 import { AnalysisSchema, ERROR_CODES, type ErrorCode } from "@/lib/types"
 
 type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; code: ErrorCode }
@@ -48,6 +48,11 @@ export default function Home() {
     .filter((t) => !done.includes(t.key) && t.due !== null && daysUntil(t.due) <= 7).length
 
   async function analyze() {
+    const pre = file ? null : preReadFor(text)
+    if (pre) {
+      setCurrentId(saveNotice({ analysis: pre.analysis, translations: pre.translations }))
+      return setRequest({ kind: "idle" })
+    }
     setRequest({ kind: "loading" })
     try {
       const body = new FormData()
@@ -61,7 +66,7 @@ export default function Home() {
       if (!res.ok) return setRequest({ kind: "error", code: errorOf(json) })
       const analysis = AnalysisSchema.safeParse(json)
       if (!analysis.success) return setRequest({ kind: "error", code: "bad-result" })
-      setCurrentId(saveNotice(analysis.data))
+      setCurrentId(saveNotice({ analysis: analysis.data }))
       setRequest({ kind: "idle" })
     } catch {
       setRequest({ kind: "error", code: "network" })

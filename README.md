@@ -10,9 +10,11 @@ Live demo (preview): https://preview-eivb--gatong.amplify.app
 
 *The notice in this recording is a sample we wrote, not a real school letter.*
 
+**Try it in one minute:** open the live demo and pick a language. The first sample ("Spot the mistake") opens already read: the consultation week is printed as 2026, but its weekdays only fit 2027, so the date card shows a yellow ⚠. Tap 📄 to see the sentence in the original. Then pick the field trip sample and open **My to-dos**. To see a live model call, paste any Korean notice, or edit one character of a sample.
+
 ## Who it is for
 
-An illustrative example, not a real user: a mother who moved from Hanoi two years ago has a son in fourth grade. Every week his school sends a notice in Korean, sometimes as a 한글 file her phone cannot open. She can read the dates, but not whether a reply is needed, how much to pay or until when. A translation app gives her a paragraph of loose Vietnamese, and she cannot tell whether "4월 7일" survived it. Gatong gives her three cards in Vietnamese: reply by Wednesday 7 April, pay ₩18,500 from 13 to 15 April, bring a packed lunch. Each card has a ✓ that says the date was found in the original, or a yellow ⚠ that tells her to ask the teacher about that one line.
+An illustrative example, not a real user: a mother who moved from Hanoi two years ago has a son in fourth grade. Every week his school sends a notice in Korean, sometimes as a 한글 file her phone cannot open. She can read the dates, but not whether a reply is needed, how much to pay or until when. A translation app gives her a paragraph of loose Vietnamese, and she cannot tell whether "4월 8일" survived it. Gatong gives her the field trip in Vietnamese cards: reply by Thursday 8 April, pay ₩18,500 from 13 to 15 April, bring a packed lunch. Each card has a ✓ that says the date was found in the original, or a yellow ⚠ that tells her to ask the teacher about that one line.
 
 More than 200,000 students from immigrant families attend Korean elementary, middle and high schools: 202,208 on 1 April 2025, about 4% of all students ([2025 basic education statistics, as reported](https://www.hankyung.com/article/2025082884431)). Their parents get the same notices as everyone else.
 
@@ -22,7 +24,7 @@ More than 200,000 students from immigrant families attend Korean elementary, mid
 - The extracted fields are **reply** (needed or not, deadline, how), **payments** (one per option when the price depends on a choice), **payment window**, **events** and **items to bring**.
 - Each date and amount shows a badge:
   - ✓ when the evidence sentence and the value were found in the source and the printed weekday matches.
-  - ⚠ when something does not add up, for example `통신문에는 월요일로 적혀 있는데 2026년 4월 12일(일)이에요. 2027년이라면 맞아요.` ("The notice prints Monday, but 12 Apr 2026 is a Sunday. In 2027 it would match.") That is a real kind of typo in school letters, and the "연도 오타" sample shows it.
+  - ⚠ when something does not add up. The "연도 오타" sample prints `2026. 4. 12.(월)` in a letter written in March 2027. 12 April 2026 is a Sunday and 12 April 2027 is a Monday, so the card shows the 2027 date with `통신문에는 2026년으로 인쇄돼 있어요. 요일과 작성일로 보면 오타일 수 있어요.` ("The notice prints the year 2026. From the weekday and the notice date, it may be a typo."). Last year's number left in a template is a real kind of mistake in school letters. A printed weekday that fits no nearby year gets its own ⚠, with the date it probably means.
 - **Tap 📄 next to any fact to see where it came from.** The original notice is shown under the results with every quoted sentence underlined, and the tapped one is highlighted and scrolled into view.
 - **My to-dos** collects every saved notice into one list, sorted by due date: D-day badges, a checkbox to mark each one done, and one `.ics` file for everything still open. A past date that failed the check says "check the date" instead of "late", because it is more likely a typo than a missed deadline. Notices are saved only in this browser.
 - **8 languages** for parents who do not read Korean well: Korean, English, Vietnamese, Chinese, Filipino, Japanese, Russian and Thai. See [Translation](#translation) for what is translated and what is not.
@@ -31,6 +33,7 @@ More than 200,000 students from immigrant families attend Korean elementary, mid
 - **One list for several children.** Each saved notice can be labeled with a child's name (kept only in this browser), and My to-dos can be filtered by child.
 - Deleting a notice can be undone for a few seconds, and switching the language translates the titles of notices saved earlier.
 - A first visit shows a finished example in the reader's language, so the result is visible before anything is pasted.
+- **The three samples open instantly.** They were read and translated ahead of time by the same code (`scripts/make-samples.mts`, output in `src/lib/samples-read.json`), so every visitor sees the same result, with no wait and no model cost. The screen says so. A pasted notice, or a sample with one character changed, goes to the model live.
 
 ## How it works
 
@@ -64,7 +67,7 @@ Design choices:
 - **Uploads are sent as base64 text.** The hosting firewall's managed rules flagged the raw bytes of 6 of 13 public PDFs as attacks (HTTP 403). Base64 cannot contain the characters those rules match.
 - **Every fact keeps its quote.** `src/lib/locate.ts` finds each quote in the original text even when spacing or middle dots differ, so the 📄 button can point at the exact sentence. A quote that cannot be found is reported, never guessed.
 - **The summary cannot carry a wrong date.** The one-line summary is free text, so code removes any date or amount from it (`plainSummary` in `verify.ts`). Dates and amounts appear only in the checked cards.
-- **Abuse limits.** Every public request calls a paid model, so the route has a per-IP and a daily ceiling (`PER_IP_LIMIT`, `DAILY_LIMIT`). The IP comes from the `CloudFront-Viewer-Address` header, which CloudFront sets itself, not from `X-Forwarded-For`, whose first entry a client can fake.
+- **Abuse limits.** Every public request calls a paid model, so the route has a per-IP and a daily ceiling (`PER_IP_LIMIT`, default 60, and `DAILY_LIMIT`, default 300; a photo counts 3). When the day's ceiling is reached, the screen says so in the reader's language and the built-in samples keep working. The IP comes from the `CloudFront-Viewer-Address` header, which CloudFront sets itself, not from `X-Forwarded-For`, whose first entry a client can fake.
 - **Security headers.** `next.config.ts` sets a Content Security Policy that allows only the app's own origin (no third-party scripts, no framing), HSTS, `nosniff` and a strict referrer policy.
 
 ### Translation
@@ -113,7 +116,11 @@ npx tsx eval/run-eval.mts <notices-dir> eval/answers.csv eval/results-files.json
 
 ## Cost of running
 
-We measured 7 notices: about 2,250–4,100 input tokens and 330–930 output tokens per notice. At the Nova 2 Lite on-demand rate that third-party price trackers list for the US cross-region profile (about $0.33 per 1M input and $2.75 per 1M output tokens; check the [Bedrock pricing page](https://aws.amazon.com/bedrock/pricing/) for current rates), one notice costs roughly **$0.002–0.004**. With the default daily cap of 300 requests, the model cost stays below about $1.20 per day. Hosting is on the Amplify Basic plan.
+- **Hosting:** the Amplify Gen 3 Basic plan, which is free.
+- **Model price:** Nova 2 Lite in us-east-1 is $0.33 per 1M input tokens and $2.75 per 1M output tokens (AWS Price List API, December 2026; see the [Bedrock pricing page](https://aws.amazon.com/bedrock/pricing/) for current rates).
+- **Measured use:** CloudWatch counted 118 calls during testing on 2026-12-12, with 282,231 input and 47,027 output tokens. That is about 2,400 input and 400 output tokens per call, or about **$0.002 per call** ($0.22 for all 118).
+- **Calls per notice:** reading pasted text or a 한글/PDF file is one call. A photo or scan is up to three. Showing a notice in another language is one more. The built-in samples cost nothing.
+- **Ceiling:** the default daily cap of 300 calls keeps the public demo near $0.60 a day at that average.
 
 ## Privacy
 
@@ -132,7 +139,7 @@ npm ci
 AWS_PROFILE=<profile with Bedrock access> npm run dev   # http://localhost:3000
 ```
 
-Without `BEDROCK_MODEL_ID` the app uses `us.amazon.nova-2-lite-v1:0` in `us-east-1`.
+Without `BEDROCK_MODEL_ID` the app uses `us.amazon.nova-2-lite-v1:0` in `us-east-1`. After a change to the prompt or the samples, rebuild the pre-read samples with `npx tsx scripts/make-samples.mts` (same profile).
 
 Deploy on Amplify Gen 3:
 

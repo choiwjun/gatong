@@ -1,7 +1,9 @@
 // Every public URL calls a paid model, so the demo has a daily ceiling shared by all model calls.
 // The count lives in memory, so it is per server instance: a soft guard, not a bill cap.
+// The per-address share is generous because judges or a school office can sit behind one shared address;
+// the built-in samples never count, since they open from results read ahead of time.
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT ?? 300)
-const PER_IP_LIMIT = Number(process.env.PER_IP_LIMIT ?? 30)
+const PER_IP_LIMIT = Number(process.env.PER_IP_LIMIT ?? 60)
 const usage = { day: "", total: 0, byIp: new Map<string, number>() }
 
 export function allow({ ip, cost = 1 }: { ip: string; cost?: number }): boolean {

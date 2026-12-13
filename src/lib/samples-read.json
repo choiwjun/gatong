@@ -1,0 +1,819 @@
+[
+ {
+  "id": "sample-1",
+  "savedAt": "2027-03-02T00:00:00.000Z",
+  "analysis": {
+   "readAs": "paste",
+   "sourceText": "햇살중학교 가정통신문\n2027학년도 학부모 상담주간 안내\n\n학부모 상담주간을 2026. 4. 12.(월) ~ 4. 16.(금)에 운영합니다.\n상담을 원하시는 학부모님께서는 희망 일시를 적어 4월 7일(수)까지 회신해 주십시오.\n상담은 대면 또는 전화로 진행합니다.\n\n2027. 3. 31.\n햇살중학교장",
+   "extracted": {
+    "title": "2027학년도 학부모 상담주간 안내",
+    "noticeDate": "2027-03-31",
+    "summary": "희망 일시를 적어 회신하면 대면 또는 전화로 상담할 수 있습니다.",
+    "reply": {
+     "needed": true,
+     "deadline": "2027-04-07",
+     "method": "회신서",
+     "evidence": "희망 일시를 적어 4월 7일(수)까지 회신해 주십시오."
+    },
+    "payments": [],
+    "paymentWindow": {
+     "start": null,
+     "end": null,
+     "method": null,
+     "evidence": null
+    },
+    "items": [],
+    "events": [
+     {
+      "label": "학부모 상담주간",
+      "start": "2027-04-12",
+      "end": "2027-04-16",
+      "evidence": "학부모 상담주간을 2026. 4. 12.(월) ~ 4. 16.(금)에 운영합니다."
+     }
+    ],
+    "choices": [],
+    "transcript": null
+   },
+   "reply": {
+    "needed": true,
+    "deadline": "2027-04-07",
+    "method": "회신서",
+    "evidence": "희망 일시를 적어 4월 7일(수)까지 회신해 주십시오.",
+    "check": {
+     "status": "ok",
+     "reason": "found",
+     "weekday": 3
+    }
+   },
+   "payments": [],
+   "paymentWindow": {
+    "start": null,
+    "end": null,
+    "method": null,
+    "evidence": null,
+    "check": {
+     "status": "ok",
+     "reason": "nothing-to-check"
+    }
+   },
+   "events": [
+    {
+     "label": "학부모 상담주간",
+     "start": "2027-04-12",
+     "end": "2027-04-16",
+     "evidence": "학부모 상담주간을 2026. 4. 12.(월) ~ 4. 16.(금)에 운영합니다.",
+     "check": {
+      "status": "warn",
+      "reason": "year-mismatch",
+      "printedYear": 2026,
+      "likelyTypo": true
+     }
+    }
+   ],
+   "items": [],
+   "warnings": 1
+  },
+  "child": "",
+  "translations": {
+   "en": {
+    "words": {
+     "title": "2027 Parent Consultation Week Notice",
+     "summary": "If you write your preferred time, you can have a face-to-face or phone consultation.",
+     "replyMethod": "Reply slip",
+     "windowMethod": "",
+     "payLabels": [],
+     "items": [],
+     "eventLabels": [
+      "Parent Consultation Week"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "vi": {
+    "words": {
+     "title": "Thông báo về Tuần Tư vấn cho Phụ huynh năm học 2027",
+     "summary": "Nếu bạn ghi lại thời gian mong muốn, bạn có thể tư vấn trực tiếp hoặc qua điện thoại.",
+     "replyMethod": "Bản đáp ứng",
+     "windowMethod": "",
+     "payLabels": [],
+     "items": [],
+     "eventLabels": [
+      "Tuần Tư vấn cho Phụ huynh"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "zh": {
+    "words": {
+     "title": "2027年学年家长咨询周通知",
+     "summary": "写下您期望的时间并回复，则可面对或电话进行咨询。",
+     "replyMethod": "回复单",
+     "windowMethod": "",
+     "payLabels": [],
+     "items": [],
+     "eventLabels": [
+      "家长咨询周"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "tl": {
+    "words": {
+     "title": "Paanyaya sa Linggo ng Pag-uusap para sa mga Magulang sa Taon 2027",
+     "summary": "Ipasulat ang hinahangad na oras para makipag-usap nang harapan o sa telepono.",
+     "replyMethod": "Pagpapalit ng papel",
+     "windowMethod": "",
+     "payLabels": [],
+     "items": [],
+     "eventLabels": [
+      "Linggo ng Pag-uusap para sa mga Magulang"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "ja": {
+    "words": {
+     "title": "2027年度保護者面談週間案内",
+     "summary": "希望日時を書いて返信すれば、対面または電話で面談できます。",
+     "replyMethod": "返信用紙",
+     "windowMethod": "",
+     "payLabels": [],
+     "items": [],
+     "eventLabels": [
+      "保護者面談週間"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "ru": {
+    "words": {
+     "title": "Неделя консультаций для родителей 2027 года",
+     "summary": "Если вы укажете желаемое время, вы сможете проконсультироваться лично или по телефону.",
+     "replyMethod": "Отвётный лист",
+     "windowMethod": "",
+     "payLabels": [],
+     "items": [],
+     "eventLabels": [
+      "Неделя консультаций для родителей"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "th": {
+    "words": {
+     "title": "สัปดาห์ที่จัดให้พ่อแม่ปรึกษาในปีการศึกษา 2027",
+     "summary": "หากคุณเขียนวันและเวลาที่ต้องการในตอบกลับ เราสามารถปรึกษาแบบตัวต่อตัวหรือทางโทรศัพท์ได้",
+     "replyMethod": "ตอบกลับด้วยกระดาษตอบ",
+     "windowMethod": "",
+     "payLabels": [],
+     "items": [],
+     "eventLabels": [
+      "สัปดาห์ที่จัดให้พ่อแม่ปรึกษา"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   }
+  }
+ },
+ {
+  "id": "sample-2",
+  "savedAt": "2027-03-02T00:00:00.000Z",
+  "analysis": {
+   "readAs": "paste",
+   "sourceText": "햇살초등학교 가정통신문 2027-38호\n2027학년도 4학년 봄 현장체험학습 안내\n\n학부모님, 안녕하십니까. 4학년 학생들의 봄 현장체험학습을 아래와 같이 실시하고자 합니다.\n\n1. 일시: 2027. 4. 22.(목) 09:00 ~ 15:30\n2. 장소: 국립과천과학관\n3. 체험비: 1인 18.500원 (입장료, 버스비 포함)\n4. 납부 기간: 2027. 4. 13.(화) ~ 4. 15.(목) 스쿨뱅킹 자동 출금\n5. 준비물: 도시락, 물, 편한 운동화, 필기도구\n\n참가 여부를 아래 회신서에 적어 4월 8일(목)까지 담임선생님께 제출해 주시기 바랍니다.\n\n2027. 4. 1.\n햇살초등학교장\n\n-------------------- 절취선 --------------------\n[회신서] 현장체험학습 참가 여부\n□ 참가   □ 불참 (사유:            )\n4학년 ( )반 ( )번 학생 이름:          학부모:          (서명)",
+   "extracted": {
+    "title": "2027학년도 4학년 봄 현장체험학습 안내",
+    "noticeDate": "2027-04-01",
+    "summary": "참가 여부를 회신서에 적어 제출해야 합니다.",
+    "reply": {
+     "needed": true,
+     "deadline": "2027-04-08",
+     "method": "담임선생님께 제출",
+     "evidence": "참가 여부를 아래 회신서에 적어 4월 8일(목)까지 담임선생님께 제출해 주시기 바랍니다."
+    },
+    "payments": [
+     {
+      "label": "체험비",
+      "amountKrw": 18500,
+      "evidence": "체험비: 1인 18.500원 (입장료, 버스비 포함)"
+     }
+    ],
+    "paymentWindow": {
+     "start": "2027-04-13",
+     "end": "2027-04-15",
+     "method": "스쿨뱅킹 자동 출금",
+     "evidence": "납부 기간: 2027. 4. 13.(화) ~ 4. 15.(목) 스쿨뱅킹 자동 출금"
+    },
+    "items": [
+     {
+      "item": "도시락",
+      "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구"
+     },
+     {
+      "item": "물",
+      "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구"
+     },
+     {
+      "item": "편한 운동화",
+      "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구"
+     },
+     {
+      "item": "필기도구",
+      "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구"
+     }
+    ],
+    "events": [
+     {
+      "label": "봄 현장체험학습",
+      "start": "2027-04-22",
+      "end": null,
+      "evidence": "일시: 2027. 4. 22.(목) 09:00 ~ 15:30"
+     }
+    ],
+    "choices": [
+     "참가",
+     "불참"
+    ],
+    "transcript": null
+   },
+   "reply": {
+    "needed": true,
+    "deadline": "2027-04-08",
+    "method": "담임선생님께 제출",
+    "evidence": "참가 여부를 아래 회신서에 적어 4월 8일(목)까지 담임선생님께 제출해 주시기 바랍니다.",
+    "check": {
+     "status": "ok",
+     "reason": "found",
+     "weekday": 4
+    }
+   },
+   "payments": [
+    {
+     "label": "체험비",
+     "amountKrw": 18500,
+     "evidence": "체험비: 1인 18.500원 (입장료, 버스비 포함)",
+     "check": {
+      "status": "ok",
+      "reason": "found-dotted"
+     }
+    }
+   ],
+   "paymentWindow": {
+    "start": "2027-04-13",
+    "end": "2027-04-15",
+    "method": "스쿨뱅킹 자동 출금",
+    "evidence": "납부 기간: 2027. 4. 13.(화) ~ 4. 15.(목) 스쿨뱅킹 자동 출금",
+    "check": {
+     "status": "ok",
+     "reason": "found",
+     "weekday": 2
+    }
+   },
+   "events": [
+    {
+     "label": "봄 현장체험학습",
+     "start": "2027-04-22",
+     "end": null,
+     "evidence": "일시: 2027. 4. 22.(목) 09:00 ~ 15:30",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": 4
+     }
+    }
+   ],
+   "items": [
+    {
+     "item": "도시락",
+     "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    },
+    {
+     "item": "물",
+     "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    },
+    {
+     "item": "편한 운동화",
+     "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    },
+    {
+     "item": "필기도구",
+     "evidence": "준비물: 도시락, 물, 편한 운동화, 필기도구",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    }
+   ],
+   "warnings": 0
+  },
+  "child": "",
+  "translations": {
+   "en": {
+    "words": {
+     "title": "2027 School Year 4th Grade Spring Field Experience Notice",
+     "summary": "You must write your attendance or non-attendance on the reply slip and submit it.",
+     "replyMethod": "Submit to your homeroom teacher",
+     "windowMethod": "School banking automatic withdrawal",
+     "payLabels": [
+      "Experience fee"
+     ],
+     "items": [
+      "Packed lunch box",
+      "Water bottle",
+      "Comfortable sports shoes",
+      "Writing tools"
+     ],
+     "eventLabels": [
+      "Spring field experience"
+     ],
+     "choices": [
+      "Participate",
+      "Do not participate"
+     ]
+    },
+    "keptKorean": 0
+   },
+   "vi": {
+    "words": {
+     "title": "Thông báo học sinh năm thứ 4 mùa xuân năm học 2027 tại trường Gwacheon (과천)",
+     "summary": "Bạn cần ghi lại lựa chọn tham gia trên phiếu trả lời và nộp lại.",
+     "replyMethod": "Nộp cho giáo viên chủ nhiệm",
+     "windowMethod": "Rút tự động qua School Banking",
+     "payLabels": [
+      "Phí trải nghiệm"
+     ],
+     "items": [
+      "Bữa trưa đóng hộp",
+      "Nước uống",
+      "Giày thể thao thoải mái",
+      "Vật dụng viết"
+     ],
+     "eventLabels": [
+      "Trải nghiệm thực địa mùa xuân"
+     ],
+     "choices": [
+      "Tham gia",
+      "Không tham gia"
+     ]
+    },
+    "keptKorean": 0
+   },
+   "zh": {
+    "words": {
+     "title": "2027年4年级春季现场体验学习通知",
+     "summary": "需要在回执表上填写是否参加并提交。",
+     "replyMethod": "提交给班主任",
+     "windowMethod": "学校银行自动扣款",
+     "payLabels": [
+      "体验费"
+     ],
+     "items": [
+      "城市便当",
+      "水",
+      "舒适运动鞋",
+      "书写工具"
+     ],
+     "eventLabels": [
+      "春季现场体验学习"
+     ],
+     "choices": [
+      "参加",
+      "不参加"
+     ]
+    },
+    "keptKorean": 0
+   },
+   "tl": {
+    "words": {
+     "title": "2027 Taong 4 na Taon na Tag-init na Pag-aaral sa Field Trip",
+     "summary": "Kailangan mong isulat sa form kung sasali ka o hindi at isumite ito.",
+     "replyMethod": "Ipasampa sa guro mo",
+     "windowMethod": "Awtomatikong pag-withdraw sa School Banking",
+     "payLabels": [
+      "Bayad sa Field Trip"
+     ],
+     "items": [
+      "Packed lunch box",
+      "Tubig",
+      "Komportableng sapatos para sa palakasan",
+      "Kagamitan sa pagsulat"
+     ],
+     "eventLabels": [
+      "Tag-init na Field Trip"
+     ],
+     "choices": [
+      "Sasali",
+      "Hindi sasali"
+     ]
+    },
+    "keptKorean": 0
+   },
+   "ja": {
+    "words": {
+     "title": "2027年度4年春の現場体験学習案内",
+     "summary": "参加の有無を返信用紙に記入して提出してください。",
+     "replyMethod": "担任の先生に提出",
+     "windowMethod": "スクールバンク自動振出",
+     "payLabels": [
+      "体験費"
+     ],
+     "items": [
+      "도시弁当",
+      "水",
+      "快適な運動靴",
+      "書き物"
+     ],
+     "eventLabels": [
+      "春の現場体験学習"
+     ],
+     "choices": [
+      "参加",
+      "不参加"
+     ]
+    },
+    "keptKorean": 0
+   },
+   "ru": {
+    "words": {
+     "title": "Информация о летней практике для 4-го класса в 2027 году",
+     "summary": "Необходимо указать участие или отказ в ответном письме и сдать его.",
+     "replyMethod": "Сдать классному руководителю",
+     "windowMethod": "Автосписание через школьный банк",
+     "payLabels": [
+      "Стоимость практики"
+     ],
+     "items": [
+      "Городской обед",
+      "Вода",
+      "Удобные кроссовки",
+      "Канцелярские принадлежности"
+     ],
+     "eventLabels": [
+      "Летняя практика"
+     ],
+     "choices": [
+      "Участвую",
+      "Не участвую"
+     ]
+    },
+    "keptKorean": 0
+   },
+   "th": {
+    "words": {
+     "title": "การเรียนรู้เชิงปฏิบัติในฤดูใบไม้ผลิสำหรับนักเรียนชั้นที่ 4 ประจำปีการศึกษา 2027",
+     "summary": "ต้องเขียนว่าจะเข้าร่วมหรือไม่ในกระดาษตอบกลับและส่งให้",
+     "replyMethod": "ส่งให้ครูผู้ดูแล",
+     "windowMethod": "การถอนอัตโนมัติผ่าน School Banking",
+     "payLabels": [
+      "ค่าธรรมเนียมการเรียนรู้เชิงปฏิบัติ"
+     ],
+     "items": [
+      "กล่องอาหารกลางวัน",
+      "น้ำ",
+      "รองเท้าวิ่งที่สะดวกสบาย",
+      "เครื่องเขียน"
+     ],
+     "eventLabels": [
+      "การเรียนรู้เชิงปฏิบัติในฤดูใบไม้ผลิ"
+     ],
+     "choices": [
+      "เข้าร่วม",
+      "ไม่เข้าร่วม"
+     ]
+    },
+    "keptKorean": 0
+   }
+  }
+ },
+ {
+  "id": "sample-3",
+  "savedAt": "2027-03-02T00:00:00.000Z",
+  "analysis": {
+   "readAs": "paste",
+   "sourceText": "햇살초등학교 가정통신문 2027-21호\n2027학년도 1학기 방과후학교 수강 신청 안내\n\n1. 수강 신청: 2027. 3. 8.(월) 10:00 ~ 3. 10.(수) 17:00, e알리미 앱으로 신청\n2. 운영 기간: 2027. 3. 22.(월) ~ 6. 25.(금)\n3. 부서별 수강료(3개월)\n   - 로봇과학: 96,000원 (재료비 별도 30,000원)\n   - 창의미술: 78,000원\n   - 컴퓨터: 84,000원\n4. 수강료 출금: 2027. 3. 18.(목) 스쿨뱅킹\n※ 자유수강권 대상 학생은 수강료가 지원됩니다.\n\n2027. 3. 2.\n햇살초등학교장",
+   "extracted": {
+    "title": "2027학년도 1학기 방과후학교 수강 신청 안내",
+    "noticeDate": "2027-03-02",
+    "summary": "e알리미 앱으로 신청하고, 스쿨뱅킹으로 수강료를 납부해야 합니다.",
+    "reply": {
+     "needed": true,
+     "deadline": "2027-03-10",
+     "method": "e알리미 앱",
+     "evidence": "2027. 3. 8.(월) 10:00 ~ 3. 10.(수) 17:00, e알리미 앱으로 신청"
+    },
+    "payments": [
+     {
+      "label": "로봇과학 수강료",
+      "amountKrw": 96000,
+      "evidence": "로봇과학: 96,000원"
+     },
+     {
+      "label": "로봇과학 재료비",
+      "amountKrw": 30000,
+      "evidence": "재료비 별도 30,000원"
+     },
+     {
+      "label": "창의미술 수강료",
+      "amountKrw": 78000,
+      "evidence": "창의미술: 78,000원"
+     },
+     {
+      "label": "컴퓨터 수강료",
+      "amountKrw": 84000,
+      "evidence": "컴퓨터: 84,000원"
+     }
+    ],
+    "paymentWindow": {
+     "start": "2027-03-18",
+     "end": "2027-03-18",
+     "method": "스쿨뱅킹",
+     "evidence": "2027. 3. 18.(목) 스쿨뱅킹"
+    },
+    "items": [
+     {
+      "item": "로봇과학 재료",
+      "evidence": "로봇과학: 96,000원 (재료비 별도 30,000원)"
+     }
+    ],
+    "events": [
+     {
+      "label": "방과후학교 운영 기간",
+      "start": "2027-03-22",
+      "end": "2027-06-25",
+      "evidence": "운영 기간: 2027. 3. 22.(월) ~ 6. 25.(금)"
+     }
+    ],
+    "choices": [],
+    "transcript": null
+   },
+   "reply": {
+    "needed": true,
+    "deadline": "2027-03-10",
+    "method": "e알리미 앱",
+    "evidence": "2027. 3. 8.(월) 10:00 ~ 3. 10.(수) 17:00, e알리미 앱으로 신청",
+    "check": {
+     "status": "ok",
+     "reason": "found",
+     "weekday": 3
+    }
+   },
+   "payments": [
+    {
+     "label": "로봇과학 수강료",
+     "amountKrw": 96000,
+     "evidence": "로봇과학: 96,000원",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    },
+    {
+     "label": "로봇과학 재료비",
+     "amountKrw": 30000,
+     "evidence": "재료비 별도 30,000원",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    },
+    {
+     "label": "창의미술 수강료",
+     "amountKrw": 78000,
+     "evidence": "창의미술: 78,000원",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    },
+    {
+     "label": "컴퓨터 수강료",
+     "amountKrw": 84000,
+     "evidence": "컴퓨터: 84,000원",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": null
+     }
+    }
+   ],
+   "paymentWindow": {
+    "start": "2027-03-18",
+    "end": "2027-03-18",
+    "method": "스쿨뱅킹",
+    "evidence": "2027. 3. 18.(목) 스쿨뱅킹",
+    "check": {
+     "status": "ok",
+     "reason": "found",
+     "weekday": 4
+    }
+   },
+   "events": [
+    {
+     "label": "방과후학교 운영 기간",
+     "start": "2027-03-22",
+     "end": "2027-06-25",
+     "evidence": "운영 기간: 2027. 3. 22.(월) ~ 6. 25.(금)",
+     "check": {
+      "status": "ok",
+      "reason": "found",
+      "weekday": 1
+     }
+    }
+   ],
+   "items": [
+    {
+     "item": "로봇과학 재료",
+     "evidence": "로봇과학: 96,000원 (재료비 별도 30,000원)",
+     "check": {
+      "status": "warn",
+      "reason": "evidence-missing"
+     }
+    }
+   ],
+   "warnings": 1
+  },
+  "child": "",
+  "translations": {
+   "en": {
+    "words": {
+     "title": "2027 1st Semester After-School Program Enrollment Notice",
+     "summary": "Apply through the e-Alrimi app and pay the fees via School Banking.",
+     "replyMethod": "e-Alrimi app",
+     "windowMethod": "School Banking",
+     "payLabels": [
+      "Robotics Science Tuition",
+      "Robotics Science Materials Fee",
+      "Creative Art Tuition",
+      "Computer Tuition"
+     ],
+     "items": [
+      "Robotics Science Materials"
+     ],
+     "eventLabels": [
+      "After-School Program Operating Period"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "vi": {
+    "words": {
+     "title": "Thông báo đăng ký học lớp học sau giờ cho năm học 2027 học kỳ 1",
+     "summary": "Vui lòng đăng ký qua ứng dụng e알리미 và thanh toán học phí qua School Banking.",
+     "replyMethod": "Ứng dụng e알리미",
+     "windowMethod": "School Banking",
+     "payLabels": [
+      "Học phí khoa học robot",
+      "Chi phí vật liệu khoa học robot",
+      "Học phí nghệ thuật sáng tạo",
+      "Học phí máy tính"
+     ],
+     "items": [
+      "Vật liệu khoa học robot"
+     ],
+     "eventLabels": [
+      "Thời gian hoạt động lớp học sau giờ"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "zh": {
+    "words": {
+     "title": "2027学年第1学期放学后学校课程报名通知",
+     "summary": "需通过e알리미应用报名，并通过斯库尔뱅킹支付学费。",
+     "replyMethod": "e알리미应用",
+     "windowMethod": "斯库尔뱅킹",
+     "payLabels": [
+      "机器人科学学费",
+      "机器人科学材料费",
+      "创意美术学费",
+      "计算机学费"
+     ],
+     "items": [
+      "机器人科学材料"
+     ],
+     "eventLabels": [
+      "放学后学校运营期间"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "tl": {
+    "words": {
+     "title": "Paanyaya sa Pagpapatala sa Pag-aaral Pagkatapos ng Klase para sa 1st Semester ng Taon 2027",
+     "summary": "Kailangan mong mag-aplay sa pamamagitan ng app ng e-alarmi, at magbayad ng tuition fee sa pamamagitan ng school banking.",
+     "replyMethod": "App ng e-alarmi",
+     "windowMethod": "School banking",
+     "payLabels": [
+      "Tuition fee para sa Robotics at Agham",
+      "Materials fee para sa Robotics at Agham",
+      "Tuition fee para sa Sining",
+      "Tuition fee para sa Kompyuter"
+     ],
+     "items": [
+      "Materials para sa Robotics at Agham"
+     ],
+     "eventLabels": [
+      "Tagal ng Operasyon ng Pag-aaral Pagkatapos ng Klase"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "ja": {
+    "words": {
+     "title": "2027年度第1学期放課後学校受講申込案内",
+     "summary": "eアーリミアプリで申込み、スクールバンキングで受講料を納める必要があります。",
+     "replyMethod": "eアーリミアプリ",
+     "windowMethod": "スクールバンキング",
+     "payLabels": [
+      "ロボット科学受講料",
+      "ロボット科学材料費",
+      "創造美術受講料",
+      "コンピューター受講料"
+     ],
+     "items": [
+      "ロボット科学材料"
+     ],
+     "eventLabels": [
+      "放課後学校運営期間"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "ru": {
+    "words": {
+     "title": "Уведомление об оформлении занятий после школы за 1-й семестр 2027 учебного года",
+     "summary": "Оформляйте через приложение eАллими, а плату вносите через СкулБэнкинг.",
+     "replyMethod": "Приложение eАллими",
+     "windowMethod": "СкулБэнкинг",
+     "payLabels": [
+      "Плата за занятия по робототехнике и науке",
+      "Материалы для робототехники и науки",
+      "Плата за занятия по творческому искусству",
+      "Плата за занятия по информатике"
+     ],
+     "items": [
+      "Материалы для робототехники и науки"
+     ],
+     "eventLabels": [
+      "Период работы занятий после школы"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   },
+   "th": {
+    "words": {
+     "title": "ข้อมูลการสมัครเรียนชั้นเรียนหลังเรียน ภาค 1 ปีการศึกษา 2027",
+     "summary": "ต้องสมัครผ่านแอป e알리미 และชำระค่าธรรมเนียมผ่านระบบธนาคารออนไลน์",
+     "replyMethod": "แอป e알리미",
+     "windowMethod": "ระบบธนาคารออนไลน์",
+     "payLabels": [
+      "ค่าธรรมเนียมเรียนวิทยาศาสตร์หุ่นยนต์",
+      "ค่าใช้จ่ายวัสดุวิทยาศาสตร์หุ่นยนต์",
+      "ค่าธรรมเนียมเรียนศิลปะสร้างสรรค์",
+      "ค่าธรรมเนียมเรียนคอมพิวเตอร์"
+     ],
+     "items": [
+      "วัสดุกายวิทยาศาสตร์หุ่นยนต์"
+     ],
+     "eventLabels": [
+      "ระยะเวลาการดำเนินการชั้นเรียนหลังเรียน"
+     ],
+     "choices": []
+    },
+    "keptKorean": 0
+   }
+  }
+ }
+]
