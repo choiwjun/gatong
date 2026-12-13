@@ -7,12 +7,36 @@ import { childrenOf, daysUntil, doneStore, langStore, noticesStore, saveNotice, 
 import { DICT, LANG_NAMES, LANGS } from "@/lib/i18n"
 import { SAMPLES } from "@/lib/samples"
 import { EXAMPLE, preReadFor } from "@/lib/samples-read"
-import { AnalysisSchema, ERROR_CODES, type ErrorCode } from "@/lib/types"
+import { AnalysisSchema, ERROR_CODES, MAX_FILE_BYTES, type ErrorCode } from "@/lib/types"
 
 type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; code: ErrorCode }
 type Tab = "read" | "board"
 
-function toBase64(file: File): Promise<string> {
+// Phone photos are often 3 to 8 MB, over the upload limit. A notice stays readable at 2400 px on its
+// long side, so a large photo is redrawn smaller as JPEG before upload. Anything that fails keeps the original.
+const SHRINK_OVER = 1_500_000
+const MAX_SIDE = 2400
+
+async function shrinkPhoto(file: File): Promise<Blob> {
+  if (!file.type.startsWith("image/") || file.size <= SHRINK_OVER) return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return file
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85))
+    return blob && blob.size < file.size ? blob : file
+  } catch {
+    return file
+  }
+}
+
+function toBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""))
@@ -57,9 +81,11 @@ export default function Home() {
     try {
       const body = new FormData()
       if (file) {
+        const upload = await shrinkPhoto(file)
+        if (upload.size > MAX_FILE_BYTES) return setRequest({ kind: "error", code: "file-too-big" })
         // Sent as base64 text: raw PDF bytes can look like attack patterns to the hosting firewall.
-        body.set("fileB64", await toBase64(file))
-        body.set("mime", file.type)
+        body.set("fileB64", await toBase64(upload))
+        body.set("mime", upload.type)
       } else body.set("text", text)
       const res = await fetch("/api/analyze", { method: "POST", body })
       const json: unknown = await res.json().catch(() => null)
@@ -176,6 +202,7 @@ export default function Home() {
             </div>
           ) : (
             notices.length === 0 &&
+            EXAMPLE &&
             request.kind !== "loading" && (
               <div className="mt-8">
                 <Result key="example" notice={EXAMPLE} lang={lang} example />

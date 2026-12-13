@@ -13,7 +13,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full antialiased">
-      <body className="min-h-full bg-stone-50 text-stone-900">{children}</body>
+      <body className="min-h-full bg-stone-50 text-stone-900">
+        <noscript>
+          <p lang="en" className="mx-auto max-w-3xl px-4 pt-6 text-sm">
+            Gatong reads a Korean school notice and lists the reply deadline, fees, things to bring and event dates in 8 languages, each checked against the original letter. It needs JavaScript to run.
+          </p>
+        </noscript>
+        {children}
+      </body>
     </html>
   )
 }

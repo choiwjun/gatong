@@ -3,12 +3,11 @@ import { extractNotice, transcribe, type NoticeInput } from "@/lib/extract"
 import { verify } from "@/lib/verify"
 import { noticeFromFile } from "@/lib/file-input"
 import { allow, clientIp } from "@/lib/limit"
-import type { Analysis, ErrorCode } from "@/lib/types"
+import { MAX_FILE_BYTES, type Analysis, type ErrorCode } from "@/lib/types"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
 
-const MAX_FILE = 3_500_000
 const MAX_TEXT = 20_000
 
 const MIN_TEXT = 30
@@ -32,7 +31,7 @@ export async function POST(req: Request) {
     input = { kind: "text", text }
   } else if (typeof fileB64 === "string" && fileB64 && typeof mime === "string") {
     const bytes = new Uint8Array(Buffer.from(fileB64, "base64"))
-    if (bytes.length > MAX_FILE) return fail(413, "file-too-big")
+    if (bytes.length > MAX_FILE_BYTES) return fail(413, "file-too-big")
     const read = await noticeFromFile({ bytes, mime })
     if (read.kind === "locked") return fail(415, "locked")
     if (read.kind === "unsupported") return fail(415, "unsupported")

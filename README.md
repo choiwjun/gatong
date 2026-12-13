@@ -10,7 +10,7 @@ Live demo (preview): https://preview-eivb--gatong.amplify.app
 
 *The notice in this recording is a sample we wrote, not a real school letter.*
 
-**Try it in one minute:** open the live demo and pick a language. The first sample ("Spot the mistake") opens already read: the consultation week is printed as 2026, but its weekdays only fit 2027, so the date card shows a yellow ⚠. Tap 📄 to see the sentence in the original. Then pick the field trip sample and open **My to-dos**. To see a live model call, paste any Korean notice, or edit one character of a sample.
+**Try it in one minute:** open the live demo and pick a language. On a first visit, the first sample ("Spot the mistake") is shown already read: the consultation week is printed as 2026, but its weekdays only fit 2027, so the date card shows a yellow ⚠. Tap 📄 to see the sentence in the original. Then tap the field trip sample, press **Find my to-dos** (the samples are read ahead of time, so the result opens at once) and open **My to-dos**. To see a live model call, paste any Korean notice, or edit one character of a sample.
 
 ## Who it is for
 
@@ -21,7 +21,7 @@ More than 200,000 students from immigrant families attend Korean elementary, mid
 ## What it does
 
 - Paste the text, or upload the notice as a 한글 file (HWP or HWPX), a PDF or a photo.
-- The extracted fields are **reply** (needed or not, deadline, how), **payments** (one per option when the price depends on a choice), **payment window**, **events** and **items to bring**.
+- The extracted fields are **reply** (needed or not, deadline, how), **payments** (one per option when the price depends on a choice; two options with the same price are shown once), **payment window**, **events** and **items to bring**.
 - Each date and amount shows a badge:
   - ✓ when the evidence sentence and the value were found in the source and the printed weekday matches.
   - ⚠ when something does not add up. The "연도 오타" sample prints `2026. 4. 12.(월)` in a letter written in March 2027. 12 April 2026 is a Sunday and 12 April 2027 is a Monday, so the card shows the 2027 date with `통신문에는 2026년으로 인쇄돼 있어요. 요일과 작성일로 보면 오타일 수 있어요.` ("The notice prints the year 2026. From the weekday and the notice date, it may be a typo."). Last year's number left in a template is a real kind of mistake in school letters. A printed weekday that fits no nearby year gets its own ⚠, with the date it probably means.
@@ -120,7 +120,7 @@ npx tsx eval/run-eval.mts <notices-dir> eval/answers.csv eval/results-files.json
 - **Model price:** Nova 2 Lite in us-east-1 is $0.33 per 1M input tokens and $2.75 per 1M output tokens (AWS Price List API, December 2026; see the [Bedrock pricing page](https://aws.amazon.com/bedrock/pricing/) for current rates).
 - **Measured use:** CloudWatch counted 118 calls during testing on 2026-12-12, with 282,231 input and 47,027 output tokens. That is about 2,400 input and 400 output tokens per call, or about **$0.002 per call** ($0.22 for all 118).
 - **Calls per notice:** reading pasted text or a 한글/PDF file is one call. A photo or scan is up to three. Showing a notice in another language is one more. The built-in samples cost nothing.
-- **Ceiling:** the default daily cap of 300 calls keeps the public demo near $0.60 a day at that average.
+- **Ceiling:** a daily cap of 300 calls keeps the demo near $0.60 a day per server instance at that average. The counter lives in each instance's memory, so it is a soft guard, not a hard budget limit.
 
 ## Privacy
 
@@ -155,7 +155,8 @@ aws amplifygen3 deploy            # preview
 - Distribution-locked HWP files cannot be read. Save as PDF or take a photo.
 - Saved notices stay on one device; there is no account or sync.
 - Translations come from a small, fast model. Names of places can come out oddly, which is why the Korean is always shown next to them.
-- One notice per request, up to 3.5 MB.
+- One notice per request, up to 3.5 MB. Large photos are shrunk in the browser before upload.
+- The same fee printed in the text and in a table is kept once, so two options with exactly the same price show as one.
 - The checks can confirm that a date or amount is printed in the notice. They cannot tell whether the model picked the right one for the right purpose, which is what the evaluation above measures.
 
 ## License

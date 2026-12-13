@@ -80,5 +80,8 @@ export const AnalysisSchema = z.object({
 export type Analysis = z.infer<typeof AnalysisSchema>
 
 // What went wrong, as a code: the server never words an error, so the screen can say it in the parent's language.
+// The largest notice file the server reads. The browser checks it too, before uploading.
+export const MAX_FILE_BYTES = 3_500_000
+
 export const ERROR_CODES = ["bad-request", "too-short", "text-too-long", "file-too-big", "locked", "unsupported", "daily-limit", "unreadable-photo", "server", "network", "bad-result"] as const
 export type ErrorCode = (typeof ERROR_CODES)[number]
