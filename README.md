@@ -89,19 +89,19 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind, zod 4, the AWS SDK v3 
 
 The prompt was tuned on these same 30 notices, so they are not a separate test set. Ten new notices are [below](#10-new-notices): all four fields were right on 7 of 10.
 
-Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-12.
+Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-19 with the current prompt, one run per mode.
 
 | Field | Pasted text (30) | Original file as posted (30) |
 |---|---|---|
-| Reply needed (Y/N) | 30/30 | 29/30 |
-| Reply deadline | 28/30 | 27/30 |
+| Reply needed (Y/N) | 30/30 | 28/30 |
+| Reply deadline | 28/30 | 28/30 |
 | Amounts (exact set) | 26/30 | 26/30 |
 | Payment start date | 30/30 | 30/30 |
 | All four fields right | 24/30 | 23/30 |
 
 The original files are 14 HWP/HWPX, 13 PDF, 2 phone photos and 1 scanned PDF. All three photos and scans get every field right since the text-copy step was split out; before that, one photo missed its fee and payment date.
 
-A field counts as right only when it equals the answer key exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v6-text.json` and `eval/results-v6-files.json`. Runs are not fully repeatable even at temperature 0: the previous run (`results-v5-*`) differs on two file fields, and notice 13 got a made-up reply deadline in one of four runs. Earlier runs (`results-v1.json` to `results-v4-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
+A field counts as right only when it equals the answer key exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v7-text.json` and `eval/results-v7-files.json`. The prompt before it (`results-v6-*`, 2026-12-12) also got all four fields right on 24 and 23 notices. Runs are not fully repeatable even at temperature 0: the runs before that (`results-v5-*` and `results-v6-*`) differ on two file fields, and notice 13 got a made-up reply deadline in one of four runs. Earlier runs (`results-v1.json` to `results-v4-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
 
 Known misses:
 - An amount given only as a unit price (per meal, per unit) is sometimes missed.
@@ -126,9 +126,11 @@ What went wrong:
 - **A wrong payment date** came with it in H02 and H03.
 - **A survey for parents** was read as needing no reply (H05, both).
 
-After these runs we fixed a bug in the HWPX reader: highlight marks and fixed-width spaces leaked into the text as XML tags. The three HWPX notices of the first set were run again after the fix and kept their scores. The table above was not rerun.
+**After the fix.** We then changed the prompt and the code because of these misses. The model now names what each amount is (a fee, a prize, support money, an income limit or a settled cost) and the code keeps only fees. A survey for parents now counts as a reply. On the same 10 notices, all four fields were then right on 10 of 10 in both modes. That is a value after looking at these 10, so it is not a test score. 7 of 10 stays the score for new notices. The answers were not changed.
 
-Answers, sources and per-notice results: `eval/answers-holdout10.csv`, `eval/sources-holdout10.csv`, `eval/results-holdout10-text.json`, `eval/results-holdout10-files.json`.
+After the first runs we also fixed a bug in the HWPX reader: highlight marks and fixed-width spaces leaked into the text as XML tags. The three HWPX notices of the first set were run again after the fix and kept their scores. The table above was not rerun.
+
+Answers, sources and per-notice results: `eval/answers-holdout10.csv`, `eval/sources-holdout10.csv`, `eval/results-holdout10-text.json`, `eval/results-holdout10-files.json` (first scores), `eval/results-holdout10-after-fix-text.json`, `eval/results-holdout10-after-fix-files.json` (after the fix).
 
 Rerun it:
 
@@ -185,7 +187,7 @@ aws amplifygen3 deploy            # preview
 - Translations come from a small, fast model. Names of places can come out oddly, which is why the Korean is always shown next to them.
 - One notice per request, up to 3.5 MB. Large photos are shrunk in the browser before upload.
 - The same fee printed in the text and in a table is kept once, so two options with exactly the same price show as one. None of the 30 evaluation notices has two options at the same price.
-- The checks can confirm that a date or amount is printed in the notice. They cannot tell whether the model picked the right one for the right purpose, which is what the evaluation above measures. In the pasted-text run, 4 of the 6 notices with a wrong field showed no ⚠ (5 of 7 with the original files): the wrong amount or date was printed elsewhere in the notice, or a printed amount was missed.
+- The checks can confirm that a date or amount is printed in the notice. They cannot tell whether the model picked the right one for the right purpose, which is what the evaluation above measures. In the pasted-text run, 4 of the 6 notices with a wrong field showed no ⚠ (4 of 7 with the original files): the wrong amount or date was printed elsewhere in the notice, or a printed amount was missed.
 
 ## License
 

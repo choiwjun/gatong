@@ -1,0 +1,704 @@
+{
+  "model": "us.amazon.nova-2-lite-v1:0",
+  "input": "text",
+  "date": "2026-12-19",
+  "notices": 30,
+  "summary": {
+    "reply_needed": "30/30",
+    "reply_deadline": "28/30",
+    "amount_krw": "26/30",
+    "payment_date": "30/30"
+  },
+  "rows": [
+    {
+      "id": "01",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": false,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-09-16",
+        "amount_krw": "",
+        "payment_date": "2026-09-30"
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": "2026-09-30"
+      },
+      "warnings": 1,
+      "ms": 4053
+    },
+    {
+      "id": "02",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": false,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "460|34960",
+        "payment_date": "2025-09-01"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "34960",
+        "payment_date": "2025-09-01"
+      },
+      "warnings": 0,
+      "ms": 2508
+    },
+    {
+      "id": "03",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": false,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-04",
+        "amount_krw": "32280",
+        "payment_date": "2026-12-14"
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-04",
+        "amount_krw": "32280|22000|20000|40000|26000|12000",
+        "payment_date": "2026-12-14"
+      },
+      "warnings": 0,
+      "ms": 4410
+    },
+    {
+      "id": "04",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-11-10",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-11-10",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 1692
+    },
+    {
+      "id": "05",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-10-30",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-10-30",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 1683
+    },
+    {
+      "id": "06",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "56870",
+        "payment_date": "2026-11-16"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "56870",
+        "payment_date": "2026-11-16"
+      },
+      "warnings": 0,
+      "ms": 1802
+    },
+    {
+      "id": "07",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 1,
+      "ms": 1992
+    },
+    {
+      "id": "08",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "28740",
+        "payment_date": "2026-09-07"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "28740",
+        "payment_date": "2026-09-07"
+      },
+      "warnings": 0,
+      "ms": 3602
+    },
+    {
+      "id": "09",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-16",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-16",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 2506
+    },
+    {
+      "id": "10",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-08-21",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-08-21",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 3052
+    },
+    {
+      "id": "11",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-04-14",
+        "amount_krw": "51000|41000|35000|25000",
+        "payment_date": "2026-04-16"
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-04-14",
+        "amount_krw": "51000|41000|35000|25000",
+        "payment_date": "2026-04-16"
+      },
+      "warnings": 0,
+      "ms": 3302
+    },
+    {
+      "id": "12",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-03-18",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-03-18",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 1935
+    },
+    {
+      "id": "13",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 1601
+    },
+    {
+      "id": "14",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 2370
+    },
+    {
+      "id": "15",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "61590",
+        "payment_date": "2026-11-16"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "61590",
+        "payment_date": "2026-11-16"
+      },
+      "warnings": 2,
+      "ms": 1712
+    },
+    {
+      "id": "16",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-11-16",
+        "amount_krw": "56770",
+        "payment_date": "2026-11-25"
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-11-16",
+        "amount_krw": "56770",
+        "payment_date": "2026-11-25"
+      },
+      "warnings": 1,
+      "ms": 2127
+    },
+    {
+      "id": "17",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": false,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "28000|24000",
+        "payment_date": "2026-09-15"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "6000|7000",
+        "payment_date": "2026-09-15"
+      },
+      "warnings": 0,
+      "ms": 1816
+    },
+    {
+      "id": "18",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-21",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-21",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 1557
+    },
+    {
+      "id": "19",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "31130|24460|34240|60760",
+        "payment_date": "2026-09-01"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "31130|24460|34240|60760",
+        "payment_date": "2026-09-01"
+      },
+      "warnings": 5,
+      "ms": 2839
+    },
+    {
+      "id": "20",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "62810|5000",
+        "payment_date": "2026-11-18"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "62810|5000",
+        "payment_date": "2026-11-18"
+      },
+      "warnings": 0,
+      "ms": 1953
+    },
+    {
+      "id": "21",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": false,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "8700|60900",
+        "payment_date": "2026-12-08"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "60900",
+        "payment_date": "2026-12-08"
+      },
+      "warnings": 0,
+      "ms": 1877
+    },
+    {
+      "id": "22",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-08",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-12-08",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 1508
+    },
+    {
+      "id": "23",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 1,
+      "ms": 1714
+    },
+    {
+      "id": "24",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": false,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-11-06",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 1,
+      "ms": 2484
+    },
+    {
+      "id": "25",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "6090|7000",
+        "payment_date": "2026-12-01"
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "6090|7000",
+        "payment_date": "2026-12-01"
+      },
+      "warnings": 1,
+      "ms": 2509
+    },
+    {
+      "id": "26",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-10-14",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-10-14",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 1,
+      "ms": 2134
+    },
+    {
+      "id": "27",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 2,
+      "ms": 2059
+    },
+    {
+      "id": "28",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-11-27",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-11-27",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 2,
+      "ms": 2013
+    },
+    {
+      "id": "29",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-10-16",
+        "amount_krw": "56400",
+        "payment_date": "2026-11-02"
+      },
+      "got": {
+        "reply_needed": "Y",
+        "reply_deadline": "2026-10-16",
+        "amount_krw": "56400",
+        "payment_date": "2026-11-02"
+      },
+      "warnings": 0,
+      "ms": 2884
+    },
+    {
+      "id": "30",
+      "ok": {
+        "reply_needed": true,
+        "reply_deadline": true,
+        "amount_krw": true,
+        "payment_date": true
+      },
+      "expected": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "got": {
+        "reply_needed": "N",
+        "reply_deadline": "",
+        "amount_krw": "",
+        "payment_date": ""
+      },
+      "warnings": 0,
+      "ms": 2464
+    }
+  ]
+}
