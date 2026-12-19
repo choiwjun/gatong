@@ -61,7 +61,7 @@ test("reply: a one-day payment is written once", () => {
   })
   const text = draftReply({ analysis, child: "", choice: "", note: "" })
   assert.ok(!text.includes("4월 12일~4월 12일"), text)
-  assert.ok(text.includes("4월 12일"), text)
+  assert.ok(text.includes("4월 12일 납부일에"), text)
 })
 
 test("the built-in samples keep their warning counts", () => {

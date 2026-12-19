@@ -38,10 +38,11 @@ type DateMention = { year: number | null; month: number; day: number; weekday: n
 // A day followed by 분/간/치 or "× 금액" is a count of days ("4월 20일분 총 96,000원"), not a date.
 const NOT_COUNT = String.raw`(?!\d)(?!\s*일[분간치])(?!\s*일?\s*[×*])`
 const WD = String.raw`\s*(?:\(\s*([일월화수목금토])(?:요일)?\s*\))?`
-const RANGE_SEP = /^\s*[~\-–～]\s*/
-// The end of a range is often printed short: "~ 4. 24.", "~23일(금)", "~23.(금)".
+// "~", the wide tildes ∼ and 〜, or 부터, with an optional start time before it ("20.(화) 10:00 ~ 23.(금)").
+const RANGE_SEP = /^(?:\s*\d{1,2}:\d{2})?\s*(?:[~\-–～∼〜]|부터)\s*/
+// The end of a range is often printed short: "~ 4. 24.", "~23일(금)", "~23.(금)", "~ 23.", "부터 23일까지".
 const END_MONTH_DAY = new RegExp(String.raw`^(\d{1,2})\s*[./월]\s*(\d{1,2})${NOT_COUNT}\s*일?\.?(?!\d)${WD}`)
-const END_DAY = new RegExp(String.raw`^(\d{1,2})${NOT_COUNT}\s*(?:일(?![분간치])${WD}|\.\s*\(\s*([일월화수목금토])(?:요일)?\s*\))`)
+const END_DAY = new RegExp(String.raw`^(\d{1,2})${NOT_COUNT}\s*(?:일(?![분간치])${WD}|\.(?!\s*\d{1,2}\s*[./])${WD})`)
 
 const valid = (d: DateMention) => d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= 31
 
