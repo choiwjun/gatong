@@ -35,22 +35,52 @@ export function amountsIn(text: string): number[] {
 // weekday is 0 (일) to 6 (토), as printed next to the date.
 type DateMention = { year: number | null; month: number; day: number; weekday: number | null }
 
+// A day followed by 분/간/치 or "× 금액" is a count of days ("4월 20일분 총 96,000원"), not a date.
+const NOT_COUNT = String.raw`(?!\d)(?!\s*일[분간치])(?!\s*일?\s*[×*])`
+const WD = String.raw`\s*(?:\(\s*([일월화수목금토])(?:요일)?\s*\))?`
+const RANGE_SEP = /^\s*[~\-–～]\s*/
+// The end of a range is often printed short: "~ 4. 24.", "~23일(금)", "~23.(금)".
+const END_MONTH_DAY = new RegExp(String.raw`^(\d{1,2})\s*[./월]\s*(\d{1,2})${NOT_COUNT}\s*일?\.?(?!\d)${WD}`)
+const END_DAY = new RegExp(String.raw`^(\d{1,2})${NOT_COUNT}\s*(?:일(?![분간치])${WD}|\.\s*\(\s*([일월화수목금토])(?:요일)?\s*\))`)
+
+const valid = (d: DateMention) => d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= 31
+
 export function datesIn(text: string): DateMention[] {
-  const out: DateMention[] = []
+  const found: { date: DateMention; end: number }[] = []
   const wd = (s: string | undefined) => {
     const i = s ? (WEEKDAYS as readonly string[]).indexOf(s) : -1
     return i >= 0 ? i : null
   }
+  const add = (m: RegExpMatchArray, date: DateMention) => found.push({ date, end: (m.index ?? 0) + m[0].length })
   // 2026.10.16.(금) / 2026-10-16 / 2026. 10. 16
-  for (const m of text.matchAll(/(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\.?\s*(?:\(\s*([일월화수목금토])(?:요일)?\s*\))?/g))
-    out.push({ year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), weekday: wd(m[4]) })
+  for (const m of text.matchAll(new RegExp(String.raw`(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})${NOT_COUNT}\s*일?\.?${WD}`, "g")))
+    add(m, { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), weekday: wd(m[4]) })
   // 10월 16일(금)
-  for (const m of text.matchAll(/(?<!\d[.\-/년]\s*)(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(?:\(\s*([일월화수목금토])(?:요일)?\s*\))?/g))
-    out.push({ year: null, month: Number(m[1]), day: Number(m[2]), weekday: wd(m[3]) })
+  for (const m of text.matchAll(new RegExp(String.raw`(?<!\d[.\-/년]\s*)(?<![×*]\s*)(\d{1,2})\s*월\s*(\d{1,2})${NOT_COUNT}\s*일${WD}`, "g")))
+    add(m, { year: null, month: Number(m[1]), day: Number(m[2]), weekday: wd(m[3]) })
   // 10.16.(금) or 10/16(금) without a year
   for (const m of text.matchAll(/(?<![\d.])(\d{1,2})\s*[./]\s*(\d{1,2})\.?\s*\(\s*([일월화수목금토])(?:요일)?\s*\)/g))
-    out.push({ year: null, month: Number(m[1]), day: Number(m[2]), weekday: wd(m[3]) })
-  return out.filter((d) => d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= 31)
+    add(m, { year: null, month: Number(m[1]), day: Number(m[2]), weekday: wd(m[3]) })
+  const ends = found.flatMap(({ date: start, end }) => {
+    const sep = text.slice(end).match(RANGE_SEP)
+    if (!sep) return []
+    const rest = text.slice(end + sep[0].length)
+    const md = rest.match(END_MONTH_DAY)
+    if (md && Number(md[1]) >= 1 && Number(md[1]) <= 12) {
+      const month = Number(md[1])
+      const year = start.year === null ? null : month < start.month ? start.year + 1 : start.year
+      return [{ year, month, day: Number(md[2]), weekday: wd(md[3]) }]
+    }
+    const d = rest.match(END_DAY)
+    if (!d) return []
+    const day = Number(d[1])
+    // "12. 30.~2." runs into the next month.
+    const next = day < start.day
+    const month = next ? (start.month % 12) + 1 : start.month
+    const year = start.year === null ? null : next && month === 1 ? start.year + 1 : start.year
+    return [{ year, month, day, weekday: wd(d[2] ?? d[3]) }]
+  })
+  return [...found.map((f) => f.date), ...ends].filter(valid)
 }
 
 const weekdayOf = ({ year, month, day }: { year: number; month: number; day: number }) => new Date(Date.UTC(year, month - 1, day)).getUTCDay()
@@ -101,6 +131,13 @@ function printedNoticeDate({ iso, source }: { iso: string | null; source: string
   return datesIn(source).some((d) => d.year === year && d.month === month && d.day === day) ? iso : null
 }
 
+// A period passes only when its end date is printed too: the model can change "4월 15일까지" to 4월 25일.
+function withEnd({ check, start, end, evidence, source, notice }: { check: Check; start: string; end: string | null; evidence: string | null; source: string; notice: string | null }): Check {
+  if (check.status === "warn" || !end || end === start) return check
+  const last = checkDate({ iso: end, evidence, source, notice })
+  return last.status === "warn" ? last : check
+}
+
 // A check that passed can still fail against the notice date or its own start date.
 function inOrder({ check, iso, notice, start = null }: { check: Check; iso: string | null; notice: string | null; start?: string | null }): Check {
   if (check.status === "warn" || !iso) return check
@@ -142,7 +179,14 @@ export function verify({ extracted, sourceText, readAs }: { extracted: Extracted
     ...extracted.paymentWindow,
     check: extracted.paymentWindow.start
       ? inOrder({
-          check: inOrder({ check: checkDate({ iso: extracted.paymentWindow.start, evidence: extracted.paymentWindow.evidence, source: src, notice }), iso: extracted.paymentWindow.start, notice }),
+          check: withEnd({
+            check: inOrder({ check: checkDate({ iso: extracted.paymentWindow.start, evidence: extracted.paymentWindow.evidence, source: src, notice }), iso: extracted.paymentWindow.start, notice }),
+            start: extracted.paymentWindow.start,
+            end: extracted.paymentWindow.end,
+            evidence: extracted.paymentWindow.evidence,
+            source: src,
+            notice,
+          }),
           iso: extracted.paymentWindow.end,
           notice: null,
           start: extracted.paymentWindow.start,
@@ -152,7 +196,12 @@ export function verify({ extracted, sourceText, readAs }: { extracted: Extracted
   // Events can be reported after the fact, so only their own order is checked, not the notice date.
   const events = extracted.events.map((e) => ({
     ...e,
-    check: inOrder({ check: checkDate({ iso: e.start, evidence: e.evidence, source: src, notice }), iso: e.end, notice: null, start: e.start }),
+    check: inOrder({
+      check: withEnd({ check: checkDate({ iso: e.start, evidence: e.evidence, source: src, notice }), start: e.start, end: e.end, evidence: e.evidence, source: src, notice }),
+      iso: e.end,
+      notice: null,
+      start: e.start,
+    }),
   }))
   // An item counts only when its own name is printed in the notice; a reworded item ("재료비가 필요한 경우 재료")
   // is flagged. When the model misquotes the line but the name is there, the name becomes the quote.

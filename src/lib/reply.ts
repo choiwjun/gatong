@@ -12,7 +12,7 @@ export function draftReply({ analysis, child, choice, note }: { analysis: Analys
   const lines = [`안녕하세요, 선생님. ${who}.`, `「${analysis.extracted.title}」 안내 잘 받았습니다.`]
   if (choice) lines.push(`${choice}(으)로 회신드립니다.`)
   const pw = analysis.paymentWindow
-  if (analysis.payments.length > 0 && pw.start) lines.push(`비용은 ${md(pw.start)}${pw.end ? `~${md(pw.end)}` : ""} 납부 기간에 맞춰 준비하겠습니다.`)
+  if (analysis.payments.length > 0 && pw.start) lines.push(`비용은 ${md(pw.start)}${pw.end && pw.end !== pw.start ? `~${md(pw.end)}` : ""} 납부 기간에 맞춰 준비하겠습니다.`)
   if (note.trim()) lines.push(note.trim())
   lines.push("감사합니다.")
   return lines.join("\n")

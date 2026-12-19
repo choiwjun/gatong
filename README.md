@@ -51,7 +51,7 @@ browser ──(text, or file as base64)──▶ /api/analyze (Next.js route on 
                                    verify.ts (plain code, no model)
                                          ├─ evidence quote is in the source?
                                          ├─ the amount is printed in the source? (handles 18.500원)
-                                         ├─ the date is printed, and the printed weekday fits the year?
+                                         ├─ the date is printed (both ends of a period), and the printed weekday fits the year?
                                          └─ the dates fit together? (deadline not before the notice, end not before start)
                                          ▼
                                    result cards + ok/warn badges
@@ -86,6 +86,8 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind, zod 4, the AWS SDK v3 
 ## Accuracy
 
 30 real public notices. We collected 30 notices that schools posted publicly on their homepages (10 elementary, 10 middle and 10 high school notices from 19 schools). We read each one by hand and wrote the expected answers into `eval/answers.csv`. `eval/sources.csv` lists where each notice came from. The notice files themselves are not in this repository; download them from those URLs to rerun the evaluation.
+
+The prompt was tuned on these same 30 notices, so they are not a separate test set.
 
 Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-12.
 
@@ -141,6 +143,7 @@ The app was built by an AI coding agent with the **AWS Amplify skill (`aws-ampli
 ```bash
 npm ci
 AWS_PROFILE=<profile with Bedrock access> npm run dev   # http://localhost:3000
+npm test                                                # date and amount checks, no model call
 ```
 
 Without `BEDROCK_MODEL_ID` the app uses `us.amazon.nova-2-lite-v1:0` in `us-east-1`. After a change to the prompt or the samples, rebuild the pre-read samples with `npx tsx scripts/make-samples.mts` (same profile).
