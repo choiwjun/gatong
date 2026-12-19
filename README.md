@@ -164,7 +164,7 @@ aws amplifygen3 deploy            # preview
 - Translations come from a small, fast model. Names of places can come out oddly, which is why the Korean is always shown next to them.
 - One notice per request, up to 3.5 MB. Large photos are shrunk in the browser before upload.
 - The same fee printed in the text and in a table is kept once, so two options with exactly the same price show as one. None of the 30 evaluation notices has two options at the same price.
-- The checks can confirm that a date or amount is printed in the notice. They cannot tell whether the model picked the right one for the right purpose, which is what the evaluation above measures.
+- The checks can confirm that a date or amount is printed in the notice. They cannot tell whether the model picked the right one for the right purpose, which is what the evaluation above measures. In the pasted-text run, 4 of the 6 notices with a wrong field showed no ⚠ (5 of 7 with the original files): the wrong amount or date was printed elsewhere in the notice, or a printed amount was missed.
 
 ## License
 
