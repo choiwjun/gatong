@@ -113,7 +113,7 @@ const unescapeXml = (s: string) =>
 
 type XmlTable = { rows: string[]; row: string[][]; cell: string[] | null }
 
-function sectionXmlText(xml: string): string[] {
+export function sectionXmlText(xml: string): string[] {
   const lines: string[] = []
   const tables: XmlTable[] = []
   const emit = (text: string) => {
@@ -124,11 +124,14 @@ function sectionXmlText(xml: string): string[] {
   let line = ""
   let inText = false
   // Walk the tags in order: text inside <hp:t>, a new line at each </hp:p>, one line per table row.
-  for (const m of xml.matchAll(/<(\/?)(?:\w+:)?(p|t|tab|lineBreak|tbl|tr|tc)\b[^>]*?(\/?)>|([^<]+)/g)) {
+  // Every tag is matched, so one this reader does not use (a highlight mark) never leaks into the text.
+  for (const m of xml.matchAll(/<(\/?)(?:\w+:)?(\w+)\b[^>]*?(\/?)>|([^<]+)/g)) {
     const [, close, tag, selfClose, chars] = m
     const table = tables.at(-1)
     if (chars !== undefined) {
       if (inText) line += unescapeXml(chars)
+    } else if (tag === "fwSpace" || tag === "nbSpace") {
+      if (inText) line += " "
     } else if (selfClose && tag !== "tab" && tag !== "lineBreak") continue
     else if (tag === "t") inText = !close
     else if (tag === "tab" && inText) line += "\t"
