@@ -1,4 +1,4 @@
-// Scores the extractor against the hand-made answer key.
+// Scores the extractor against the answer key.
 // Usage: npx tsx eval/run-eval.mts <notices-dir> <answers.csv> [out.json] [--files]
 // --files sends the original file (photo, PDF or 한글 HWP/HWPX) through the app's upload path instead of the text.
 // The notice texts are public school-homepage documents and are NOT in this repo;

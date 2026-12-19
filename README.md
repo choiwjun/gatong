@@ -85,9 +85,9 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind, zod 4, the AWS SDK v3 
 
 ## Accuracy
 
-30 real public notices. We collected 30 notices that schools posted publicly on their homepages (10 elementary, 10 middle and 10 high school notices from 19 schools). We read each one by hand and wrote the expected answers into `eval/answers.csv`. `eval/sources.csv` lists where each notice came from. The notice files themselves are not in this repository; download them from those URLs to rerun the evaluation.
+30 real public notices. We collected 30 notices that schools posted publicly on their homepages (10 elementary, 10 middle and 10 high school notices from 19 schools). The AI agent that built this app read each one and wrote the expected answers into `eval/answers.csv`. No person has checked that answer key. `eval/sources.csv` lists where each notice came from. The notice files themselves are not in this repository; download them from those URLs to rerun the evaluation.
 
-The prompt was tuned on these same 30 notices, so they are not a separate test set.
+The prompt was tuned on these same 30 notices, so they are not a separate test set. Ten new notices are [below](#10-new-notices): all four fields were right on 7 of 10.
 
 Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-12.
 
@@ -101,13 +101,34 @@ Model: `us.amazon.nova-2-lite-v1:0`, temperature 0. Run on 2026-12-12.
 
 The original files are 14 HWP/HWPX, 13 PDF, 2 phone photos and 1 scanned PDF. All three photos and scans get every field right since the text-copy step was split out; before that, one photo missed its fee and payment date.
 
-A field counts as right only when it equals the hand-made answer exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v6-text.json` and `eval/results-v6-files.json`. Runs are not fully repeatable even at temperature 0: the previous run (`results-v5-*`) differs on two file fields, and notice 13 got a made-up reply deadline in one of four runs. Earlier runs (`results-v1.json` to `results-v4-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
+A field counts as right only when it equals the answer key exactly, and an empty answer must also be empty. Per-notice results are in `eval/results-v6-text.json` and `eval/results-v6-files.json`. Runs are not fully repeatable even at temperature 0: the previous run (`results-v5-*`) differs on two file fields, and notice 13 got a made-up reply deadline in one of four runs. Earlier runs (`results-v1.json` to `results-v4-*.json`) show the first prompt scoring 9/30 on amounts. The causes were listing free items as 0원, inventing deadlines, and treating a payment deadline as a reply deadline, and all three are fixed in the prompt and code.
 
 Known misses:
 - An amount given only as a unit price (per meal, per unit) is sometimes missed.
 - A notice that lists several fees, such as textbook fees in a handbook, can pull in amounts that the parent does not pay.
 - A deadline written as a phrase ("by the end of the month") is sometimes turned into a date.
 - Photos and scans are harder: the copied text has small misreadings (a school name, a word in a table), so a quote may not match exactly and shows ⚠. The checks on a photo compare against the model's copy, not the paper, which the 📄 view says.
+
+### 10 new notices
+
+On 2026-12-19 we scored 10 more notices that were not used for tuning (4 elementary, 3 middle and 3 high school, from 10 schools that are not in the first set). The rules for picking them were written down before opening the notice lists. The AI agent that built this app read each original and wrote the expected answers before any run. No person has checked them. Each mode ran once on commit `ca75ad3`, and these are the first scores.
+
+| Field | Pasted text (10) | Original file (10) |
+|---|---|---|
+| Reply needed (Y/N) | 9/10 | 9/10 |
+| Reply deadline | 10/10 | 10/10 |
+| Amounts (exact set) | 8/10 | 8/10 |
+| Payment start date | 9/10 | 8/10 |
+| All four fields right | 7/10 | 7/10 |
+
+What went wrong:
+- **Money the parent does not pay** was listed as a fee: costs in a settlement report (H01, pasted text only, with no warning), prize money on a poster (H02, photo only) and support payments (H03, both).
+- **A wrong payment date** came with it in H02 and H03.
+- **A survey for parents** was read as needing no reply (H05, both).
+
+After these runs we fixed a bug in the HWPX reader: highlight marks and fixed-width spaces leaked into the text as XML tags. The three HWPX notices of the first set were run again after the fix and kept their scores. The table above was not rerun.
+
+Answers, sources and per-notice results: `eval/answers-holdout10.csv`, `eval/sources-holdout10.csv`, `eval/results-holdout10-text.json`, `eval/results-holdout10-files.json`.
 
 Rerun it:
 
