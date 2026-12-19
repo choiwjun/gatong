@@ -152,7 +152,7 @@ function inOrder({ check, iso, notice, start = null }: { check: Check; iso: stri
 // after them ("4월 7일까지 회신" → "회신"); a sentence that still has one is dropped. The cards show them, checked.
 const D = String.raw`(?:20\d{2}\s*[.\-/년]\s*)?\d{1,2}\s*(?:월\s*\d{1,2}\s*일|[./]\s*\d{1,2}\.?)\s*(?:\(\s*[일월화수목금토](?:요일)?\s*\))?`
 const CUT = new RegExp(String.raw`(?:${D})(?:\s*[~\-–]\s*(?:${D}))?\s*(?:까지|부터|에는|에서|에|,)?\s*|\d{1,3}(?:[,.]\d{3})+\s*원\s*(?:을|이|은)?\s*|\d+\s*원\s*(?:을|이|은)?\s*`, "g")
-const DATE_OR_MONEY = /20\d{2}\s*[.\-/년]\s*\d|\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*[./]\s*\d{1,2}\s*\(|\d\s*원/
+const DATE_OR_MONEY = /20\d{2}\s*[.\-/년]\s*\d|\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*[./]\s*\d{1,2}\s*\(|\d{1,2}\s*일\s*(?:까지|부터|\(\s*[일월화수목금토])|\d\s*원/
 
 export function plainSummary(summary: string): string {
   return summary

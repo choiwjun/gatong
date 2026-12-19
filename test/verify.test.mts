@@ -6,7 +6,7 @@ import { z } from "zod"
 import { SavedNoticeSchema } from "../src/lib/board"
 import { draftReply } from "../src/lib/reply"
 import raw from "../src/lib/samples-read.json"
-import { datesIn, verify } from "../src/lib/verify"
+import { datesIn, plainSummary, verify } from "../src/lib/verify"
 
 const base = {
   title: "안내", noticeDate: "2027-04-01", summary: "",
@@ -71,4 +71,9 @@ test("the built-in samples keep their warning counts", () => {
     const again = verify({ extracted: s.analysis.extracted, sourceText: s.analysis.sourceText, readAs: "paste" })
     assert.equal(again.warnings, s.analysis.warnings, again.sourceText.slice(0, 40))
   }
+})
+
+test("summary: a bare day with 까지 is dropped, plain words stay", () => {
+  assert.equal(plainSummary("알뜰시장이 29일까지 운영됩니다. 많은 참여 바랍니다."), "많은 참여 바랍니다.")
+  assert.equal(plainSummary("방학 중 3일간 운영합니다."), "방학 중 3일간 운영합니다.")
 })
